@@ -19,3 +19,14 @@ shareButton?.addEventListener('click', async () => {
     if (error.name !== 'AbortError') shareStatus.textContent = 'No se pudo compartir el enlace.';
   }
 });
+
+// Mark the current destination without changing native hash navigation.
+const sectionLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
+function markCurrentSection() {
+  for (const link of sectionLinks) {
+    if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange', markCurrentSection);
+markCurrentSection();
