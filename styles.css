@@ -107,3 +107,14 @@ footer span:first-child { margin-right: auto; }
 .related-site { display: inline-flex; align-items: center; gap: .55rem; max-width: 100%; min-height: 44px; margin-top: .65rem; color: var(--ice); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .related-site:hover { text-decoration-thickness: 2px; }
 .related-site span { flex: none; }
+
+#share-dialog { width: min(28rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.3rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); color: var(--white); }
+#share-dialog::backdrop { background: #050913cc; }
+#share-dialog h2 { margin-bottom: .55rem; }
+#share-dialog p { color: var(--soft); line-height: 1.5; margin-bottom: 1rem; }
+#share-dialog label { display: block; margin-bottom: .35rem; font-weight: 700; }
+#share-url, #share-dialog button { min-height: 44px; font: inherit; border-radius: .55rem; }
+#share-url { width: 100%; padding: .55rem .7rem; border: 1px solid var(--line); background: var(--bg); color: var(--white); }
+#share-url:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+#share-dialog form { margin-top: .9rem; text-align: right; }
+#share-dialog button { border: 1px solid var(--ice); padding: .45rem .9rem; background: var(--ice); color: var(--bg); cursor: pointer; font-weight: 700; }
