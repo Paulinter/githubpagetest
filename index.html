@@ -20,19 +20,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261211-2">
-  <script src="script.js?v=20261211-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=f6bfafabd557">
+  <script src="script.js?v=b5fa5e2a5225" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
-  <header id="inicio" class="bar">
+  <header id="inicio" class="bar" tabindex="-1">
     <div class="wrap mast">
       <a class="brand" href="#inicio"><i aria-hidden="true"></i>Paulinter</a>
+      <button id="share-button" hidden aria-label="Compartir este perfil" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Compartir</span></button>
       <nav aria-label="Navegación principal"><a href="#videos">Videos</a><a href="#redes">Mis redes</a><a href="#sobre-mi">Sobre mí</a></nav>
-      <button id="share-button" aria-label="Compartir este perfil" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Compartir</span></button>
     </div>
   </header>
-  <main id="contenido" class="wrap">
+  <main id="contenido" tabindex="-1" class="wrap">
     <section class="profile" aria-labelledby="hero-title">
       <div class="profile-info">
         <p class="handle"><img class="avatar" src="media/avatar.jpg" alt="" width="160" height="160">@paulinter0909</p>
@@ -98,25 +98,28 @@
 </svg>
     </section>
     <div class="columns">
-      <section id="videos" aria-labelledby="video-title">
+      <section id="videos" tabindex="-1" aria-labelledby="video-title">
         <header class="section-head"><h2 id="video-title">Videos del canal</h2><a href="https://www.youtube.com/@paulinter0909/videos">Ver todos ↗</a></header>
         <div class="videos">
-          <a class="video" href="https://www.youtube.com/watch?v=WgPGXnUXpb0"><div class="thumb"><img src="media/magis.avif" alt=""><span class="video-play"><span class="yt-icon" aria-hidden="true"></span><span class="play-label">Ver en YouTube</span></span><span class="duration">3:45</span></div><div class="video-copy"><span class="topic">Tecnología</span><h3>Magis TV en 2026</h3><p>Guía de instalación y todo lo que debes saber.</p></div></a>
-          <a class="video" href="https://www.youtube.com/watch?v=TyCGZ8mSStA"><div class="thumb"><img src="media/anime-cast.avif" alt=""><span class="video-play"><span class="yt-icon" aria-hidden="true"></span><span class="play-label">Ver en YouTube</span></span><span class="duration">2:24</span></div><div class="video-copy"><span class="topic">Tutorial</span><h3>¿Anime Cast sin internet?</h3><p>Cómo resolver el error en tu TV o celular.</p></div></a>
+          <a class="video" aria-labelledby="video-magis-title video-magis-action" aria-describedby="video-magis-summary video-magis-length" href="https://www.youtube.com/watch?v=WgPGXnUXpb0"><div class="thumb"><img src="media/magis.avif" alt=""><div class="video-meta"><span class="video-play"><span class="yt-icon" aria-hidden="true"></span><span class="play-label" id="video-magis-action">Ver en YouTube</span></span><time class="duration" datetime="PT3M45S" aria-hidden="true">3:45</time><span id="video-magis-length" class="sr-only">Duración: 3 minutos y 45 segundos.</span></div></div><div class="video-copy"><span class="topic">Tecnología</span><h3 id="video-magis-title">Magis TV en 2026</h3><p id="video-magis-summary">Guía de instalación y todo lo que debes saber.</p></div></a>
+          <a class="video" aria-labelledby="video-anime-cast-title video-anime-cast-action" aria-describedby="video-anime-cast-summary video-anime-cast-length" href="https://www.youtube.com/watch?v=TyCGZ8mSStA"><div class="thumb"><img src="media/anime-cast.avif" alt=""><div class="video-meta"><span class="video-play"><span class="yt-icon" aria-hidden="true"></span><span class="play-label" id="video-anime-cast-action">Ver en YouTube</span></span><time class="duration" datetime="PT2M24S" aria-hidden="true">2:24</time><span id="video-anime-cast-length" class="sr-only">Duración: 2 minutos y 24 segundos.</span></div></div><div class="video-copy"><span class="topic">Tutorial</span><h3 id="video-anime-cast-title">¿Anime Cast sin internet?</h3><p id="video-anime-cast-summary">Cómo resolver el error en tu TV o celular.</p></div></a>
         </div>
       </section>
-      <section id="redes" aria-labelledby="social-title"><header class="section-head"><h2 id="social-title">Mis redes</h2></header><div class="links">
+      <section id="redes" tabindex="-1" aria-labelledby="social-title"><header class="section-head"><h2 id="social-title">Mis redes</h2></header><div class="links">
         <a class="social s0" href="https://youtube.com/@paulinter0909" target="_blank" rel="noopener noreferrer" aria-label="Visitar canal de YouTube de Paulinter, se abre en otra pestaña"><span class="icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M12 8.5 24 16 12 23.5v-15Z" fill="currentColor"/></svg></span><span><strong>YouTube</strong><small>@paulinter0909</small></span><span class="social-out" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="social s1" href="https://www.instagram.com/pauloxd0909/" target="_blank" rel="noopener noreferrer" aria-label="Visitar Instagram de Paulinter, se abre en otra pestaña"><span class="icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="5" y="5" width="22" height="22" rx="7" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="5" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="9" r="1.5" fill="currentColor"/></svg></span><span><strong>Instagram</strong><small>@pauloxd0909</small></span><span class="social-out" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="social s2" href="https://wa.me/51944662808" target="_blank" rel="noopener noreferrer" aria-label="Escribir a Paulinter por WhatsApp, se abre en otra pestaña"><span class="icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 4.5a11.5 11.5 0 0 0-9.85 17.44L4.5 27.5l5.73-1.51A11.5 11.5 0 1 0 16 4.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12.3 11c-.36-.78-.74-.8-1.1-.8-.28 0-.58.02-.88.34-.3.32-1.14 1.1-1.14 2.68s1.17 3.1 1.33 3.31c.17.21 2.26 3.62 5.56 4.93 2.73 1.08 3.29.86 3.88.8.6-.05 1.93-.79 2.2-1.54.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.64-.39l-1.85-.9c-.32-.16-.55-.24-.78.13l-.91 1.11c-.19.22-.37.25-.7.08-.33-.16-1.38-.52-2.64-1.63-.98-.87-1.65-1.94-1.84-2.27-.19-.33-.02-.51.14-.67l.5-.59c.17-.2.22-.34.33-.56.11-.22.06-.41-.03-.58L12.3 11Z" fill="currentColor"/></svg></span><span><strong>WhatsApp</strong><small>Escríbeme</small></span><span class="social-out" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div></section>
     </div>
-    <section id="sobre-mi" class="about" aria-labelledby="about-title"><div><h2 id="about-title">Sobre mí</h2><img class="banner" width="1138" height="188" src="media/banner.jpg" alt="Banner del canal Paulinter" loading="lazy"></div><div><h3>Curioso por la tecnología. Fan de los videojuegos.</h3><p>Soy Paulo César. En YouTube comparto tutoriales para resolver problemas con aplicaciones. También estudio Ingeniería de Software y aquí puedes ver lo que voy programando.</p><a class="related-site" href="https://pagina-web-beta.onrender.com/#proyectos">Ver mi portafolio de Ingeniería de Software <span aria-hidden="true">→</span></a></div></section>
+    <section id="sobre-mi" tabindex="-1" class="about" aria-labelledby="about-title"><div><h2 id="about-title">Sobre mí</h2><img class="banner" width="1138" height="188" src="media/banner.jpg" alt="Banner del canal Paulinter" loading="lazy"></div><div><h3>Curioso por la tecnología. Fan de los videojuegos.</h3><p>Soy Paulo César. En YouTube comparto tutoriales para resolver problemas con aplicaciones. También estudio Ingeniería de Software y aquí puedes ver lo que voy programando.</p><a class="related-site" href="https://pagina-web-beta.onrender.com/#proyectos">Ver mi portafolio de Ingeniería de Software <span aria-hidden="true">→</span></a></div></section>
   </main>
   <footer class="wrap"><span>© <span id="year">2026</span> Paulinter · Lima, Perú</span><a href="https://paulinter.com/">paulinter.com</a><a href="#inicio">Volver arriba</a></footer>
   <dialog id="player" aria-labelledby="playing">
     <header>
-      <h2 id="playing" aria-live="polite"></h2>
+      <div>
+        <p id="video-position" class="player-position"></p>
+        <h2 id="playing" aria-live="polite"></h2>
+      </div>
       <button type="button" id="close-video" aria-label="Cerrar video" autofocus>×</button>
     </header>
     <div id="screen"></div>
@@ -126,11 +129,15 @@
     </footer>
   </dialog>
   <dialog id="share-dialog" aria-labelledby="share-title" aria-describedby="share-help">
-    <h2 id="share-title">Compartir enlace</h2>
-    <p id="share-help">La copia automática no está disponible. Selecciona el enlace y cópialo con tu teclado o mantén pulsado en el celular.</p>
-    <label for="share-url">Enlace de la página</label>
-    <input id="share-url" type="url" readonly autocomplete="off" spellcheck="false">
-    <form method="dialog"><button type="submit">Cerrar</button></form>
+    <div class="share-header">
+      <h2 id="share-title">Compartir enlace</h2>
+      <form method="dialog"><button type="submit" aria-label="Cerrar ventana de compartir">×</button></form>
+    </div>
+    <div class="share-body">
+      <p id="share-help">La copia automática no está disponible. Copia el enlace seleccionado o mantenlo pulsado en el celular.</p>
+      <label for="share-url">Enlace de la página</label>
+      <input id="share-url" type="url" readonly autocomplete="off" spellcheck="false">
+    </div>
   </dialog>
 
   <span class="sr-only" id="share-status" role="status" aria-live="polite"></span>

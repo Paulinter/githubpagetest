@@ -148,7 +148,7 @@ h1 span { color: #ff5671; }
 .section-head h2::before { content: ""; background: #ff526c; width: .28rem; height: .85em; transform: skew(-13deg); }
 #redes h2::before { background: var(--ice); }
 .section-head a { padding-block: .7rem; }
-nav a[aria-current] { color: var(--ice); }
+nav a[aria-current] { color: var(--ice); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
 .thumb img { transition: transform .3s; }
 .thumb { overflow: hidden; }
 .video:hover img { transform: scale(1.04); }
@@ -158,7 +158,11 @@ nav a[aria-current] { color: var(--ice); }
 #player { background: var(--panel); color: var(--white); width: min(53rem,100% - 1.2rem); max-height: calc(100dvh - 1rem); padding: 0; border: 1px solid var(--line); border-radius: 1rem; }
 #player::backdrop { background: #050815e8; }
 #player header, #player footer { padding: .8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-#player h2 { font-size: 1.35rem; }
+#player h2 { font-size: clamp(1.1rem,3.8vw,1.35rem); }
+#player footer { flex-wrap: wrap; }
+.player-position { color: var(--ice); font-weight: 650; font-size: .8rem; margin-bottom: .2rem; }
+.player-preview-image { display: block; width: min(100%,32rem); max-height: 40vh; object-fit: contain; margin-inline: auto; }
+.player-preview-note { color: var(--soft); padding: .65rem 1rem; text-align: center; }
 #player button { flex: none; font: inherit; font-size: 1.5rem; color: white; background: #24344e; border: 0; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
 #player iframe { display: block; border: 0; width: 100%; aspect-ratio: 16/9; background: black; }
 #player a { color: var(--ice); font-weight: 700; padding: .6rem 0; }
@@ -180,3 +184,102 @@ body:has(#player[open]) { overflow: hidden; }
 }
 #player #next-video { width: auto; padding: 0 .9rem; border-radius: .6rem; font: inherit; font-weight: 700; }
 #player button:hover { background: #374c69; }
+
+.mast nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* Give the player room for its controls on a phone held sideways. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  #player header, #player footer { padding: .35rem .75rem; gap: .35rem .75rem; }
+  #player h2 { font-size: 1rem; }
+  #player a { display: inline-flex; align-items: center; min-height: 44px; }
+  #player #screen iframe {
+    width: min(100%, max(8rem, calc((100dvh - 9rem) * 16 / 9)));
+    margin-inline: auto;
+  }
+  .player-preview-image { max-height: max(3rem, calc(100dvh - 12rem)); }
+  .player-preview-note { padding-block: .35rem; }
+}
+
+/* Let enlarged text wrap rather than clip at the edge of the profile. */
+.profile-info, .video-copy, .about > div { min-width: 0; }
+.profile h1, .profile-actions > a, .video-copy, .about > div { overflow-wrap: anywhere; }
+.profile-actions > a { white-space: normal; flex-shrink: 1; min-width: 0; max-width: 100%; }
+.profile-actions .yt-icon { flex: none; }
+.mast { flex-wrap: wrap; row-gap: .4rem; }
+.mast nav, #share-button { min-width: 0; max-width: 100%; }
+.mast nav { flex-wrap: wrap; }
+.mast nav a { overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+  .profile-actions .cta, .profile-actions .cta-secondary, #player button {
+    border: 1px solid ButtonText;
+  }
+  .video-play .yt-icon::before { forced-color-adjust: none; border-left-color: ButtonText; }
+  a:focus-visible, button:focus-visible { outline-color: Highlight; }
+}
+
+main.wrap { container: profile-content / inline-size; }
+.video { container: video-card / inline-size; }
+.video-meta {
+  position: absolute; inset: auto .55rem .5rem;
+  display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .3rem;
+}
+.video-meta .video-play, .video-meta .duration { position: static; }
+.video-meta .video-play { max-width: 100%; overflow-wrap: anywhere; }
+.video-play .yt-icon { flex: none; }
+@container profile-content (max-width: 43rem) {
+  .columns { grid-template-columns: minmax(0,1fr); }
+  .videos { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+}
+@media (max-width: 40rem) {
+  .videos { grid-template-columns: minmax(0,1fr); }
+}
+@container video-card (max-width: 12rem) {
+  .thumb { aspect-ratio: auto; }
+  .thumb img { aspect-ratio: 16/9; height: auto; }
+  .video-meta { position: static; padding: .5rem .55rem; }
+}
+
+#share-button[hidden] { display: none; }
+#share-dialog { padding: 0; overflow: hidden; max-height: calc(100dvh - 1.25rem); }
+#share-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
+.share-header {
+  display: flex; justify-content: space-between; align-items: center; gap: .55rem;
+  padding: .65rem .95rem; border-bottom: 1px solid var(--line);
+}
+#share-dialog .share-header h2 { margin: 0; font-size: clamp(1.1rem,4vw,1.5rem); overflow-wrap: anywhere; }
+#share-dialog .share-header form { margin: 0; }
+#share-dialog .share-header button { min-width: 44px; padding-inline: .45rem; background: #24344e; color: var(--white); border-color: var(--line); }
+.share-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .8rem .95rem 1rem; overflow-wrap: anywhere; }
+@media (orientation: landscape) and (max-height: 25rem) {
+  .share-header, .share-body { padding: .4rem .65rem; }
+  #share-dialog p { margin-bottom: .45rem; }
+}
+
+@media (pointer: coarse) {
+  .mast .brand, .section-head a, body > footer a, #player #watch-link {
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+  body > footer { column-gap: 1.05rem; row-gap: .35rem; }
+}
+
+/* Keep the exit available when enlarged text makes the player scroll. */
+#player > header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--panel);
+}
+#player > header > div { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Keep the border of an active field distinct from its dark surroundings. */
+#share-url { border-color: #7489a7; }
+
+/* Distinguish the destination when two sections share the same scroll position. */
+main section[id] { scroll-margin-block-start: 1rem; }
+main section[id]:target h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--ice);
+  text-decoration-thickness: .1em;
+  text-underline-offset: .24em;
+}

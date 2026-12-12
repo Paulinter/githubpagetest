@@ -41,6 +41,8 @@ shareButton?.addEventListener('click', async () => {
   }
 });
 
+if (typeof shareDialog.showModal === 'function') shareButton.hidden = false;
+
 // Mark the current destination without changing native hash navigation.
 const sectionLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
 function markCurrentSection() {
@@ -56,6 +58,9 @@ markCurrentSection();
 const player = document.getElementById('player');
 const screenArea = document.getElementById('screen');
 const watchLink = document.getElementById('watch-link');
+const nextVideo = document.getElementById('next-video');
+const videoPosition = document.getElementById('video-position');
+const localPreview = location.protocol === 'file:';
 const videoLinks = [...document.querySelectorAll('.video')];
 let currentVideo = 0;
 function playVideo(index) {
@@ -63,20 +68,34 @@ function playVideo(index) {
   const link = videoLinks[index];
   const title = link.querySelector('h3').textContent;
   const id = new URL(link.href).searchParams.get('v');
-  const frame = document.createElement('iframe');
-  frame.title = title;
-  frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1';
   document.getElementById('playing').textContent = title;
+  videoPosition.textContent = 'Video ' + (index + 1) + ' de ' + videoLinks.length;
+  nextVideo.hidden = videoLinks.length < 2;
+  nextVideo.textContent = index === videoLinks.length - 1 ? 'Volver al primero ↻' : 'Siguiente video →';
   watchLink.href = link.href;
-  screenArea.replaceChildren(frame);
+  if (localPreview) {
+    const preview = document.createElement('img');
+    preview.className = 'player-preview-image';
+    preview.src = link.querySelector('img').src;
+    preview.alt = '';
+    const note = document.createElement('p');
+    note.className = 'player-preview-note';
+    note.textContent = 'Copia local. Para reproducirlo, abre el video en YouTube.';
+    screenArea.replaceChildren(preview, note);
+  } else {
+    const frame = document.createElement('iframe');
+    frame.title = title;
+    frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1';
+    screenArea.replaceChildren(frame);
+  }
   if (!player.open) player.showModal();
 }
-if (typeof player.showModal === 'function' && /^https?:$/.test(location.protocol)) {
+if (typeof player.showModal === 'function' && (localPreview || /^https?:$/.test(location.protocol))) {
   videoLinks.forEach((link, index) => {
     link.setAttribute('aria-haspopup', 'dialog');
-    link.querySelector('.play-label').textContent = 'Reproducir';
+    link.querySelector('.play-label').textContent = localPreview ? 'Vista previa' : 'Reproducir';
     link.addEventListener('click', (event) => {
       if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
@@ -84,7 +103,7 @@ if (typeof player.showModal === 'function' && /^https?:$/.test(location.protocol
     });
   });
 }
-document.getElementById('next-video').addEventListener('click', () => {
+nextVideo.addEventListener('click', () => {
   playVideo((currentVideo + 1) % videoLinks.length);
 });
 document.getElementById('close-video').addEventListener('click', () => player.close());
