@@ -6,31 +6,50 @@ const shareStatus = document.getElementById('share-status');
 
 const shareDialog = document.getElementById('share-dialog');
 const shareUrl = document.getElementById('share-url');
+const sectionNames = new Map([
+  ['#videos', 'Videos del canal'],
+  ['#redes', 'Mis redes'],
+  ['#sobre-mi', 'Sobre mí'],
+]);
+const shareUrlLabel = document.querySelector('label[for="share-url"]');
 let shareInProgress = false;
 let labelTimer;
-shareDialog.addEventListener('close', () => shareButton.focus());
+let shareRevision = 0;
+shareDialog.addEventListener('close', () => {
+  if (!shareDialog.open && document.activeElement === document.body) shareButton.focus();
+});
 
 shareButton?.addEventListener('click', async () => {
   if (shareInProgress || shareDialog.open) return;
   shareInProgress = true;
-  const data = { title: 'Paulinter', text: 'Encuentra a Paulinter en sus redes.', url: location.protocol === 'https:' ? location.origin + location.pathname : 'https://pagina-web-paulinter.onrender.com/' };
+  const revision = shareRevision;
+  const section = sectionNames.get(location.hash);
+  const baseUrl = location.protocol === 'https:' ? location.origin + location.pathname : 'https://pagina-web-paulinter.onrender.com/';
+  const data = {
+    title: section ? section + ' · Paulinter' : 'Paulinter',
+    text: section ? undefined : 'Encuentra a Paulinter en sus redes.',
+    url: baseUrl + (section ? location.hash : ''),
+  };
   try {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share(data);
         return;
       } catch (error) {
-        if (error?.name === 'AbortError') return;
+        if (error?.name === 'AbortError' || revision !== shareRevision) return;
       }
     }
     try {
       await navigator.clipboard.writeText(data.url);
-      shareStatus.textContent = 'Enlace copiado al portapapeles.';
+      if (revision !== shareRevision) return;
+      shareStatus.textContent = section ? 'Enlace a «' + section + '» copiado.' : 'Enlace copiado al portapapeles.';
       const label = shareButton.querySelector('span');
       label.textContent = 'Copiado';
       clearTimeout(labelTimer);
       labelTimer = window.setTimeout(() => { label.textContent = 'Compartir'; }, 2200);
     } catch {
+      if (revision !== shareRevision) return;
+      shareUrlLabel.textContent = section ? 'Enlace a «' + section + '»' : 'Enlace de la página';
       shareUrl.value = data.url;
       shareDialog.showModal();
       shareUrl.focus();
@@ -46,12 +65,28 @@ if (typeof shareDialog.showModal === 'function') shareButton.hidden = false;
 // Mark the current destination without changing native hash navigation.
 const sectionLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
 function markCurrentSection() {
+  const section = sectionNames.get(location.hash);
+  const shareLabel = section ? 'Compartir sección: ' + section : 'Compartir este perfil';
+  shareButton.setAttribute('aria-label', shareLabel);
+  shareButton.title = shareLabel;
   for (const link of sectionLinks) {
     if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
 }
-window.addEventListener('hashchange', markCurrentSection);
+window.addEventListener('hashchange', () => {
+  shareRevision++;
+  clearTimeout(labelTimer);
+  shareStatus.textContent = '';
+  shareButton.querySelector('span').textContent = 'Compartir';
+  if (shareDialog.open) {
+    shareDialog.close();
+    if (sectionNames.has(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
+    }
+  }
+  markCurrentSection();
+});
 markCurrentSection();
 
 // Load the privacy-enhanced player only when the visitor selects a video.
@@ -63,13 +98,22 @@ const videoPosition = document.getElementById('video-position');
 const localPreview = location.protocol === 'file:';
 const videoLinks = [...document.querySelectorAll('.video')];
 let currentVideo = 0;
+let playerHintTimer;
 function playVideo(index) {
+  clearTimeout(playerHintTimer);
   currentVideo = index;
   const link = videoLinks[index];
   const title = link.querySelector('h3').textContent;
   const id = new URL(link.href).searchParams.get('v');
   document.getElementById('playing').textContent = title;
   videoPosition.textContent = 'Video ' + (index + 1) + ' de ' + videoLinks.length;
+  const duration = link.querySelector('time');
+  const playingDuration = document.getElementById('playing-duration');
+  playingDuration.hidden = !duration;
+  playingDuration.textContent = duration?.textContent ?? '';
+  if (duration) playingDuration.dateTime = duration.dateTime;
+  document.getElementById('playing-duration-text').textContent =
+    link.querySelector('.video-meta .sr-only')?.textContent ?? '';
   nextVideo.hidden = videoLinks.length < 2;
   nextVideo.textContent = index === videoLinks.length - 1 ? 'Volver al primero ↻' : 'Siguiente video →';
   watchLink.href = link.href;
@@ -88,7 +132,21 @@ function playVideo(index) {
     frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1';
-    screenArea.replaceChildren(frame);
+    const loading = document.createElement('p');
+    loading.className = 'player-loading';
+    loading.setAttribute('role', 'status');
+    loading.textContent = 'Cargando el reproductor de YouTube…';
+    playerHintTimer = setTimeout(() => {
+      if (player.open && loading.isConnected) {
+        loading.textContent = 'Si no carga, prueba «Abrir en YouTube».';
+      }
+    }, 8000);
+    frame.addEventListener('load', () => {
+      if (!loading.isConnected) return;
+      clearTimeout(playerHintTimer);
+      loading.remove();
+    }, { once: true });
+    screenArea.replaceChildren(frame, loading);
   }
   if (!player.open) player.showModal();
 }
@@ -108,5 +166,7 @@ nextVideo.addEventListener('click', () => {
 });
 document.getElementById('close-video').addEventListener('click', () => player.close());
 player.addEventListener('close', () => {
-  if (!player.open) screenArea.replaceChildren();
+  if (player.open) return;
+  clearTimeout(playerHintTimer);
+  screenArea.replaceChildren();
 });

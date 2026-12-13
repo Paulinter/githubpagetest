@@ -20,14 +20,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=f6bfafabd557">
-  <script src="script.js?v=b5fa5e2a5225" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4e502381f8c3">
+  <script src="script.js?v=d0fc5a511ed0" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header id="inicio" class="bar" tabindex="-1">
     <div class="wrap mast">
-      <a class="brand" href="#inicio"><i aria-hidden="true"></i>Paulinter</a>
+      <a class="brand" href="#inicio"><i aria-hidden="true"></i><span>Paulinter</span></a>
       <button id="share-button" hidden aria-label="Compartir este perfil" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Compartir</span></button>
       <nav aria-label="Navegación principal"><a href="#videos">Videos</a><a href="#redes">Mis redes</a><a href="#sobre-mi">Sobre mí</a></nav>
     </div>
@@ -35,13 +35,14 @@
   <main id="contenido" tabindex="-1" class="wrap">
     <section class="profile" aria-labelledby="hero-title">
       <div class="profile-info">
-        <p class="handle"><img class="avatar" src="media/avatar.jpg" alt="" width="160" height="160">@paulinter0909</p>
+        <p class="handle"><img class="avatar" src="media/avatar.jpg" alt="" width="160" height="160"><span class="handle-name">@paulinter0909</span></p>
         <h1 id="hero-title">Paulinter<span>.</span></h1>
         <p class="intro">Videojuegos, tecnología y tutoriales para tu celular y tu TV. Desde Lima, Perú.</p>
         <div class="profile-actions">
           <a class="cta" href="https://www.youtube.com/@paulinter0909" target="_blank" rel="noopener noreferrer"><span class="yt-icon" aria-hidden="true"></span>Ver mi canal</a>
           <a class="cta-secondary" href="https://pagina-web-beta.onrender.com/#proyectos"><span>Mi portafolio</span><span aria-hidden="true">→</span></a>
         </div>
+        <a class="profile-video-jump" href="#videos">Ver videos aquí <span aria-hidden="true">↓</span></a>
       </div>
 <svg class="gamepad" viewBox="0 0 560 380" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -99,7 +100,7 @@
     </section>
     <div class="columns">
       <section id="videos" tabindex="-1" aria-labelledby="video-title">
-        <header class="section-head"><h2 id="video-title">Videos del canal</h2><a href="https://www.youtube.com/@paulinter0909/videos">Ver todos ↗</a></header>
+        <header class="section-head"><h2 id="video-title">Videos del canal</h2><a href="https://www.youtube.com/@paulinter0909/videos">Todos en YouTube <span aria-hidden="true">↗</span></a></header>
         <div class="videos">
           <a class="video" aria-labelledby="video-magis-title video-magis-action" aria-describedby="video-magis-summary video-magis-length" href="https://www.youtube.com/watch?v=WgPGXnUXpb0"><div class="thumb"><img src="media/magis.avif" alt=""><div class="video-meta"><span class="video-play"><span class="yt-icon" aria-hidden="true"></span><span class="play-label" id="video-magis-action">Ver en YouTube</span></span><time class="duration" datetime="PT3M45S" aria-hidden="true">3:45</time><span id="video-magis-length" class="sr-only">Duración: 3 minutos y 45 segundos.</span></div></div><div class="video-copy"><span class="topic">Tecnología</span><h3 id="video-magis-title">Magis TV en 2026</h3><p id="video-magis-summary">Guía de instalación y todo lo que debes saber.</p></div></a>
           <a class="video" aria-labelledby="video-anime-cast-title video-anime-cast-action" aria-describedby="video-anime-cast-summary video-anime-cast-length" href="https://www.youtube.com/watch?v=TyCGZ8mSStA"><div class="thumb"><img src="media/anime-cast.avif" alt=""><div class="video-meta"><span class="video-play"><span class="yt-icon" aria-hidden="true"></span><span class="play-label" id="video-anime-cast-action">Ver en YouTube</span></span><time class="duration" datetime="PT2M24S" aria-hidden="true">2:24</time><span id="video-anime-cast-length" class="sr-only">Duración: 2 minutos y 24 segundos.</span></div></div><div class="video-copy"><span class="topic">Tutorial</span><h3 id="video-anime-cast-title">¿Anime Cast sin internet?</h3><p id="video-anime-cast-summary">Cómo resolver el error en tu TV o celular.</p></div></a>
@@ -117,7 +118,7 @@
   <dialog id="player" aria-labelledby="playing">
     <header>
       <div>
-        <p id="video-position" class="player-position"></p>
+        <p class="player-position"><span id="video-position"></span><time id="playing-duration" aria-hidden="true"></time><span id="playing-duration-text" class="sr-only"></span></p>
         <h2 id="playing" aria-live="polite"></h2>
       </div>
       <button type="button" id="close-video" aria-label="Cerrar video" autofocus>×</button>

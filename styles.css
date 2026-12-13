@@ -283,3 +283,133 @@ main section[id]:target h2 {
   text-decoration-thickness: .1em;
   text-underline-offset: .24em;
 }
+
+#screen { position: relative; }
+.player-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: .4rem .7rem;
+  margin: 0;
+  background: #080e19;
+  color: var(--white);
+  text-align: center;
+  font-size: .875rem;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.profile-video-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--ice);
+  margin-top: .55rem;
+  padding-block: .45rem;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.profile-video-jump:hover { color: var(--white); }
+.profile-video-jump span { flex: none; }
+
+.handle { flex-wrap: wrap; }
+.handle-name { min-width: 0; overflow-wrap: anywhere; }
+.avatar { max-width: 100%; flex: none; }
+.section-head { flex-wrap: wrap; gap: .2rem 1rem; }
+.section-head > * { min-width: 0; max-width: 100%; }
+.section-head h2, .section-head a { overflow-wrap: anywhere; }
+.section-head h2::before { flex: none; }
+@container profile-content (max-width: 17rem) {
+  .section-head { align-items: flex-start; flex-direction: column; }
+  .section-head a { padding-block: .4rem; }
+}
+
+.mast { container: mast / inline-size; }
+.brand, #share-button > span, body > footer > * { min-width: 0; overflow-wrap: anywhere; }
+.brand > span { min-width: 0; }
+.brand i, #share-button svg { flex: none; }
+body > footer > * { max-width: 100%; }
+@media (max-width: 40rem) {
+  .wrap { width: calc(100% - min(2rem,10vw)); }
+  .profile-info { padding-inline: min(1.2rem,5vw); }
+}
+@container mast (max-width: 9rem) {
+  .brand, #share-button { max-width: 100%; gap: .35rem; }
+  .brand i { width: 1rem; border-left-width: .35rem; border-right-width: .55rem; }
+  #share-button { padding-inline: .4rem; }
+  nav { grid-template-columns: minmax(0,1fr); }
+}
+@container profile-content (max-width: 9rem) {
+  .profile h1 { font-size: clamp(1.65rem,20cqi,3.1rem); }
+  .intro { overflow-wrap: anywhere; }
+  .links { grid-template-columns: minmax(0,1fr); }
+  .social { gap: .45rem; padding-inline: .55rem; }
+  .social .icon { width: 1.9rem; height: 1.9rem; }
+  .social .icon svg { width: 1.25rem; height: 1.25rem; }
+  .social-out { display: none; }
+}
+
+/* Keep color and focus feedback without shifting cards or scaling thumbnails. */
+@media (prefers-reduced-motion: reduce) {
+  .video:hover, .social:hover, .video:hover img, .social:hover .social-out {
+    transform: none;
+  }
+}
+
+@media screen {
+  .skip {
+    position: fixed;
+    inset: min(1rem, 4vw) auto auto min(1rem, 4vw);
+    z-index: 15;
+    max-inline-size: calc(100% - min(2rem, 8vw));
+    overflow-wrap: anywhere;
+  }
+  .skip:not(:focus) {
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .skip:focus {
+    top: min(1rem, 4vw);
+    padding: min(.8rem, 4vw);
+  }
+}
+
+.player-position { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45em; }
+#playing-duration::before { content: "·"; margin-inline-end: .45em; }
+
+#player > footer > :is(a, button) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+#player #next-video {
+  block-size: auto;
+  min-block-size: 44px;
+  padding: .35em min(.9rem, 4vw);
+}
+
+#player { max-inline-size: calc(100% - min(1.2rem, 8vw)); }
+#player > :is(header, footer) { padding-inline: min(1rem, 4vw); column-gap: min(.75rem, 3vw); }
+#player > header { align-items: start; }
+
+#player h2 { line-height: 1.15; }
+.player-position { line-height: 1.35; }
+
+@media (max-height: 270px) and (max-width: 360px) {
+  #player > :is(header, footer) { padding-block: min(.35rem, 6px); row-gap: min(.35rem, 5px); }
+  #player #next-video { padding-block: .16em; }
+}
+
+@media (forced-colors: none) {
+  #player :is(#close-video, #next-video), #share-dialog .share-header button {
+    border: 1px solid #7489a7;
+  }
+}
