@@ -413,3 +413,8 @@ body > footer > * { max-width: 100%; }
     border: 1px solid #7489a7;
   }
 }
+
+.about-links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: .65rem; }
+.about-links .related-site { margin-top: 0; }
+
+body > footer a { display: inline-flex; align-items: center; min-block-size: 44px; }

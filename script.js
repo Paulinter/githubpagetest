@@ -98,6 +98,7 @@ const videoPosition = document.getElementById('video-position');
 const localPreview = location.protocol === 'file:';
 const videoLinks = [...document.querySelectorAll('.video')];
 let currentVideo = 0;
+let openedFromVideo = 0;
 let playerHintTimer;
 function playVideo(index) {
   clearTimeout(playerHintTimer);
@@ -148,7 +149,10 @@ function playVideo(index) {
     }, { once: true });
     screenArea.replaceChildren(frame, loading);
   }
-  if (!player.open) player.showModal();
+  if (!player.open) {
+    openedFromVideo = index;
+    player.showModal();
+  }
 }
 if (typeof player.showModal === 'function' && (localPreview || /^https?:$/.test(location.protocol))) {
   videoLinks.forEach((link, index) => {
@@ -169,4 +173,10 @@ player.addEventListener('close', () => {
   if (player.open) return;
   clearTimeout(playerHintTimer);
   screenArea.replaceChildren();
+  const focused = document.activeElement;
+  if (currentVideo !== openedFromVideo &&
+      (focused === videoLinks[openedFromVideo] || focused === document.body || player.contains(focused))) {
+    videoLinks[currentVideo].focus({ preventScroll: true });
+    videoLinks[currentVideo].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
 });
