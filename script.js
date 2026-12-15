@@ -130,6 +130,8 @@ function playVideo(index) {
   } else {
     const frame = document.createElement('iframe');
     frame.title = title;
+    frame.setAttribute('inert', '');
+    frame.tabIndex = -1;
     frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1';
@@ -145,6 +147,8 @@ function playVideo(index) {
     frame.addEventListener('load', () => {
       if (!loading.isConnected) return;
       clearTimeout(playerHintTimer);
+      frame.removeAttribute('inert');
+      frame.removeAttribute('tabindex');
       loading.remove();
     }, { once: true });
     screenArea.replaceChildren(frame, loading);
