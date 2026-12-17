@@ -264,11 +264,22 @@ main.wrap { container: profile-content / inline-size; }
 }
 
 /* Keep the exit available when enlarged text makes the player scroll. */
-#player > header {
+#player { scroll-padding-block-start: 54px; }
+#player > #close-video {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: 6px;
+  display: grid;
+  place-items: center;
+  margin-block: 6px -50px;
+  margin-inline: auto min(1rem, 4vw);
+  padding: 0;
+  line-height: 1;
+  font-size: min(1.5rem, 28px);
   z-index: 1;
-  background: var(--panel);
+}
+#player > header {
+  min-block-size: 56px;
+  padding-inline-end: calc(50px + min(1rem, 4vw));
 }
 #player > header > div { min-inline-size: 0; overflow-wrap: anywhere; }
 
@@ -398,7 +409,7 @@ body > footer > * { max-width: 100%; }
 
 #player { max-inline-size: calc(100% - min(1.2rem, 8vw)); }
 #player > :is(header, footer) { padding-inline: min(1rem, 4vw); column-gap: min(.75rem, 3vw); }
-#player > header { align-items: start; }
+#player > header { align-items: start; padding-inline-end: calc(50px + min(1rem, 4vw)); }
 
 #player h2 { line-height: 1.15; }
 .player-position { line-height: 1.35; }
