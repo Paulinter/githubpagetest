@@ -241,18 +241,32 @@ main.wrap { container: profile-content / inline-size; }
 }
 
 #share-button[hidden] { display: none; }
-#share-dialog { padding: 0; overflow: hidden; max-height: calc(100dvh - 1.25rem); }
-#share-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
-.share-header {
-  display: flex; justify-content: space-between; align-items: center; gap: .55rem;
-  padding: .65rem .95rem; border-bottom: 1px solid var(--line);
+#share-dialog {
+  padding: 0; overflow: hidden;
+  inline-size: min(28rem, calc(100% - min(2rem, 8vw)));
+  max-inline-size: calc(100% - min(2rem, 8vw));
+  max-block-size: calc(100dvh - min(1.25rem, 8vh));
 }
-#share-dialog .share-header h2 { margin: 0; font-size: clamp(1.1rem,4vw,1.5rem); overflow-wrap: anywhere; }
-#share-dialog .share-header form { margin: 0; }
-#share-dialog .share-header button { min-width: 44px; padding-inline: .45rem; background: #24344e; color: var(--white); border-color: var(--line); }
-.share-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .8rem .95rem 1rem; overflow-wrap: anywhere; }
+#share-dialog[open] { display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr); }
+.share-header {
+  display: flex; justify-content: end; align-items: center;
+  padding: min(.4rem, 6px) min(.95rem, 4vw);
+  border-bottom: 1px solid var(--line);
+}
+#share-dialog .share-body h2 { font-size: clamp(1.1rem,4vw,1.5rem); overflow-wrap: anywhere; }
+#share-dialog .share-header form { display: flex; margin: 0; }
+#share-dialog .share-header button {
+  inline-size: 44px; block-size: 44px; padding: 0;
+  font: 700 min(1.3rem, 30px)/1 var(--display);
+  background: #24344e; color: var(--white); border-color: var(--line);
+}
+.share-body {
+  min-block-size: 0; min-inline-size: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: min(.8rem, 3vh) min(.95rem, 4vw) min(1rem, 3vh);
+  overflow-wrap: anywhere;
+}
+#share-url { min-inline-size: 0; max-inline-size: 100%; padding: min(.55rem, 2.5vh) min(.65rem, 4vw); }
 @media (orientation: landscape) and (max-height: 25rem) {
-  .share-header, .share-body { padding: .4rem .65rem; }
   #share-dialog p { margin-bottom: .45rem; }
 }
 
