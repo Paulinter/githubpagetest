@@ -214,7 +214,7 @@ body:has(#player[open]) { overflow: hidden; }
   .profile-actions .cta, .profile-actions .cta-secondary, #player button {
     border: 1px solid ButtonText;
   }
-  .video-play .yt-icon::before { forced-color-adjust: none; border-left-color: ButtonText; }
+  :is(.cta, .video-play) .yt-icon::before { forced-color-adjust: none; border-left-color: ButtonText; }
   a:focus-visible, button:focus-visible { outline-color: Highlight; }
 }
 
@@ -443,3 +443,9 @@ body > footer > * { max-width: 100%; }
 .about-links .related-site { margin-top: 0; }
 
 body > footer a { display: inline-flex; align-items: center; min-block-size: 44px; }
+
+@container profile-content (max-width: 4.5rem) {
+  .social { gap: min(.45rem, 3cqi); padding-inline: min(.55rem, 5cqi); }
+  .social .icon { width: min(1.9rem, 44px); height: min(1.9rem, 44px); }
+  .social .icon svg { width: min(1.25rem, 29px); height: min(1.25rem, 29px); }
+}

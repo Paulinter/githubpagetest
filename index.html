@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4ebe404f3976">
+  <link rel="stylesheet" href="styles.css?v=5b55e76f6a5f">
   <script src="script.js?v=529bebc049b2" defer></script>
 </head>
 <body>
@@ -118,9 +118,9 @@
   <dialog id="player" aria-labelledby="playing">
     <button type="button" id="close-video" aria-label="Cerrar video" autofocus>×</button>
     <header>
-      <div>
+      <div aria-live="polite" aria-atomic="true">
         <p class="player-position"><span id="video-position"></span><time id="playing-duration" aria-hidden="true"></time><span id="playing-duration-text" class="sr-only"></span></p>
-        <h2 id="playing" aria-live="polite"></h2>
+        <h2 id="playing"></h2>
       </div>
     </header>
     <div id="screen"></div>
