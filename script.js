@@ -23,6 +23,8 @@ shareButton?.addEventListener('click', async () => {
   if (shareInProgress || shareDialog.open) return;
   shareInProgress = true;
   const revision = shareRevision;
+  const startingFocus = document.activeElement;
+  shareStatus.textContent = '';
   const section = sectionNames.get(location.hash);
   const baseUrl = location.protocol === 'https:' ? location.origin + location.pathname : 'https://pagina-web-paulinter.onrender.com/';
   const data = {
@@ -49,6 +51,10 @@ shareButton?.addEventListener('click', async () => {
       labelTimer = window.setTimeout(() => { label.textContent = 'Compartir'; }, 2200);
     } catch {
       if (revision !== shareRevision) return;
+      if (document.activeElement !== startingFocus && document.activeElement !== shareButton) {
+        shareStatus.textContent = 'No se pudo copiar el enlace. Vuelve a usar Compartir para verlo.';
+        return;
+      }
       shareUrlLabel.textContent = section ? 'Enlace a «' + section + '»' : 'Enlace de la página';
       shareUrl.value = data.url;
       shareDialog.showModal();
