@@ -25,6 +25,8 @@ shareButton?.addEventListener('click', async () => {
   const revision = shareRevision;
   const startingFocus = document.activeElement;
   shareStatus.textContent = '';
+  clearTimeout(labelTimer);
+  setShareLabel();
   const section = sectionNames.get(location.hash);
   const baseUrl = location.protocol === 'https:' ? location.origin + location.pathname : 'https://pagina-web-paulinter.onrender.com/';
   const data = {
@@ -45,14 +47,13 @@ shareButton?.addEventListener('click', async () => {
       await navigator.clipboard.writeText(data.url);
       if (revision !== shareRevision) return;
       shareStatus.textContent = section ? 'Enlace a «' + section + '» copiado.' : 'Enlace copiado al portapapeles.';
-      const label = shareButton.querySelector('span');
-      label.textContent = 'Copiado';
-      clearTimeout(labelTimer);
-      labelTimer = window.setTimeout(() => { label.textContent = 'Compartir'; }, 2200);
+      setShareLabel('Copiado');
+      labelTimer = window.setTimeout(() => setShareLabel(), 2200);
     } catch {
       if (revision !== shareRevision) return;
       if (document.activeElement !== startingFocus && document.activeElement !== shareButton) {
         shareStatus.textContent = 'No se pudo copiar el enlace. Vuelve a usar Compartir para verlo.';
+        setShareLabel('Reintentar');
         return;
       }
       shareUrlLabel.textContent = section ? 'Enlace a «' + section + '»' : 'Enlace de la página';
@@ -70,11 +71,16 @@ if (typeof shareDialog.showModal === 'function') shareButton.hidden = false;
 
 // Mark the current destination without changing native hash navigation.
 const sectionLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
-function markCurrentSection() {
+function setShareLabel(text = 'Compartir') {
   const section = sectionNames.get(location.hash);
-  const shareLabel = section ? 'Compartir sección: ' + section : 'Compartir este perfil';
-  shareButton.setAttribute('aria-label', shareLabel);
-  shareButton.title = shareLabel;
+  const action = section ? 'Compartir sección: ' + section : 'Compartir este perfil';
+  const label = text === 'Compartir' ? action : text + '. ' + action;
+  shareButton.querySelector('span').textContent = text;
+  shareButton.setAttribute('aria-label', label);
+  shareButton.title = label;
+}
+function markCurrentSection() {
+  setShareLabel();
   for (const link of sectionLinks) {
     if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
@@ -84,7 +90,6 @@ window.addEventListener('hashchange', () => {
   shareRevision++;
   clearTimeout(labelTimer);
   shareStatus.textContent = '';
-  shareButton.querySelector('span').textContent = 'Compartir';
   if (shareDialog.open) {
     shareDialog.close();
     if (sectionNames.has(location.hash)) {

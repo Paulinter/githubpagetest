@@ -449,3 +449,18 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
   .social .icon { width: min(1.9rem, 44px); height: min(1.9rem, 44px); }
   .social .icon svg { width: min(1.25rem, 29px); height: min(1.25rem, 29px); }
 }
+
+/* On a very narrow video card, reserve the available width for the action and duration. */
+@container video-card (max-width: 4.5rem) {
+  .video-meta { padding-inline: min(.55rem, 4cqi); gap: min(.3rem, 3cqi); align-items: start; }
+  .video-meta .video-play { min-inline-size: 0; padding-inline: min(.55rem, 4cqi); border-radius: .55rem; }
+  .video-meta .video-play .yt-icon { display: none; }
+  .video-meta .play-label { min-inline-size: 0; overflow-wrap: anywhere; }
+  .video-meta .duration { max-inline-size: 100%; padding-inline: min(.4rem, 4cqi); white-space: nowrap; }
+  .video-copy { padding: min(1rem, 6cqi) min(1.15rem, 6cqi) min(1.25rem, 6cqi); }
+}
+
+/* Give short phone screens more room for videos without removing the brand illustration. */
+@media screen and (max-width: 40rem) and (max-height: 48rem) {
+  .gamepad { width: min(68%, 12.5rem); }
+}
