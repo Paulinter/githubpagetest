@@ -256,8 +256,9 @@ main.wrap { container: profile-content / inline-size; }
 #share-dialog .share-body h2 { font-size: clamp(1.1rem,4vw,1.5rem); overflow-wrap: anywhere; }
 #share-dialog .share-header form { display: flex; margin: 0; }
 #share-dialog .share-header button {
-  inline-size: 44px; block-size: 44px; padding: 0;
-  font: 700 min(1.3rem, 30px)/1 var(--display);
+  min-inline-size: 44px; min-block-size: 44px; block-size: 44px; padding-inline: min(.7rem, 3vw);
+  display: inline-flex; align-items: center; justify-content: center; gap: min(.35rem, 2vw);
+  font: 700 min(1rem, 23px)/1 var(--display);
   background: #24344e; color: var(--white); border-color: var(--line);
 }
 .share-body {
