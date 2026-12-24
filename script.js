@@ -6,6 +6,8 @@ const shareStatus = document.getElementById('share-status');
 
 const shareDialog = document.getElementById('share-dialog');
 const shareUrl = document.getElementById('share-url');
+shareUrl.addEventListener('focus', () => shareUrl.select());
+shareUrl.addEventListener('click', () => shareUrl.select());
 const sectionNames = new Map([
   ['#videos', 'Videos del canal'],
   ['#redes', 'Mis redes'],
@@ -92,8 +94,9 @@ window.addEventListener('hashchange', () => {
   shareStatus.textContent = '';
   if (shareDialog.open) {
     shareDialog.close();
-    if (sectionNames.has(location.hash)) {
-      document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
+    const destination = location.hash || '#inicio';
+    if (destination === '#inicio' || sectionNames.has(destination)) {
+      document.getElementById(destination.slice(1))?.focus({ preventScroll: true });
     }
   }
   markCurrentSection();
@@ -110,6 +113,7 @@ const localPreview = location.protocol === 'file:';
 const videoLinks = [...document.querySelectorAll('.video')];
 let currentVideo = 0;
 let openedFromVideo = 0;
+let playerSection = '';
 let playerHintTimer;
 function playVideo(index) {
   clearTimeout(playerHintTimer);
@@ -166,6 +170,7 @@ function playVideo(index) {
   }
   if (!player.open) {
     openedFromVideo = index;
+    playerSection = location.hash;
     player.showModal();
   }
 }
@@ -194,4 +199,15 @@ player.addEventListener('close', () => {
     videoLinks[currentVideo].focus({ preventScroll: true });
     videoLinks[currentVideo].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
+});
+
+// Back/Forward can move to another section while the modal is open.
+// Close the player and stop the iframe instead of blocking the destination.
+window.addEventListener('hashchange', () => {
+  if (!player.open || playerSection === location.hash) return;
+  player.close();
+  clearTimeout(playerHintTimer);
+  screenArea.replaceChildren();
+  const target = document.getElementById(location.hash.slice(1) || 'inicio');
+  target?.focus({ preventScroll: true });
 });

@@ -256,8 +256,9 @@ main.wrap { container: profile-content / inline-size; }
 #share-dialog .share-body h2 { font-size: clamp(1.1rem,4vw,1.5rem); overflow-wrap: anywhere; }
 #share-dialog .share-header form { display: flex; margin: 0; }
 #share-dialog .share-header button {
-  inline-size: 44px; block-size: 44px; padding: 0;
-  font: 700 min(1.3rem, 30px)/1 var(--display);
+  min-inline-size: 44px; min-block-size: 44px; block-size: 44px; padding-inline: min(.7rem, 3vw);
+  display: inline-flex; align-items: center; justify-content: center; gap: min(.35rem, 2vw);
+  font: 700 min(1rem, 23px)/1 var(--display);
   background: #24344e; color: var(--white); border-color: var(--line);
 }
 .share-body {
@@ -310,13 +311,19 @@ main section[id]:target h2 {
 }
 
 #screen { position: relative; }
+/* Reserve space for long loading messages as well as the video frame.
+   At enlarged text sizes the message may need more than a 16:9 box. */
+#screen:has(.player-loading) { display: grid; }
+#screen:has(.player-loading) > :is(iframe, .player-loading) { grid-area: 1 / 1; }
+#screen:has(.player-loading) > iframe { align-self: center; }
 .player-loading {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: grid;
   place-items: center;
-  padding: .4rem .7rem;
+  min-inline-size: 0;
+  padding: min(.4rem, 3vw) min(.7rem, 4vw);
   margin: 0;
+  overflow-wrap: anywhere;
   background: #080e19;
   color: var(--white);
   text-align: center;
@@ -421,7 +428,7 @@ body > footer > * { max-width: 100%; }
   padding: .35em min(.9rem, 4vw);
 }
 
-#player { max-inline-size: calc(100% - min(1.2rem, 8vw)); }
+#player { width: min(53rem, calc(100% - min(1.2rem, 8vw))); max-inline-size: calc(100% - min(1.2rem, 8vw)); }
 #player > :is(header, footer) { padding-inline: min(1rem, 4vw); column-gap: min(.75rem, 3vw); }
 #player > header { align-items: start; padding-inline-end: calc(50px + min(1rem, 4vw)); }
 
