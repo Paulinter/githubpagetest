@@ -21,16 +21,28 @@ shareDialog.addEventListener('close', () => {
   if (!shareDialog.open && document.activeElement === document.body) shareButton.focus();
 });
 
+function shareIsVisible() {
+  const rect = shareButton.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const bottom = top + (viewport?.height ?? window.innerHeight);
+  const left = viewport?.offsetLeft ?? 0;
+  const right = left + (viewport?.width ?? window.innerWidth);
+  return rect.bottom > top && rect.top < bottom && rect.right > left && rect.left < right;
+}
+
 shareButton?.addEventListener('click', async () => {
   if (shareInProgress || shareDialog.open) return;
   shareInProgress = true;
   const revision = shareRevision;
   const startingFocus = document.activeElement;
+  const startingVisible = shareIsVisible();
   shareStatus.textContent = '';
   clearTimeout(labelTimer);
   setShareLabel();
   const section = sectionNames.get(location.hash);
-  const baseUrl = location.protocol === 'https:' ? location.origin + location.pathname : 'https://pagina-web-paulinter.onrender.com/';
+  // Keep shared links valid after a temporary preview expires.
+  const baseUrl = 'https://pagina-web-paulinter.onrender.com/';
   const data = {
     title: section ? section + ' · Paulinter' : 'Paulinter',
     text: section ? undefined : 'Encuentra a Paulinter en sus redes.',
@@ -53,7 +65,8 @@ shareButton?.addEventListener('click', async () => {
       labelTimer = window.setTimeout(() => setShareLabel(), 2200);
     } catch {
       if (revision !== shareRevision) return;
-      if (document.activeElement !== startingFocus && document.activeElement !== shareButton) {
+      // A delayed permission error must not open a modal over another section.
+      if ((startingVisible && !shareIsVisible()) || (document.activeElement !== startingFocus && document.activeElement !== shareButton)) {
         shareStatus.textContent = 'No se pudo copiar el enlace. Vuelve a usar Compartir para verlo.';
         setShareLabel('Reintentar');
         return;
@@ -111,6 +124,14 @@ const nextVideo = document.getElementById('next-video');
 const videoPosition = document.getElementById('video-position');
 const localPreview = location.protocol === 'file:';
 const videoLinks = [...document.querySelectorAll('.video')];
+const videoDescriptions = videoLinks.map(link => link.getAttribute('aria-describedby') ?? '');
+function markLastOpened(index) {
+  videoLinks.forEach((link, i) => {
+    const badge = link.querySelector('.video-last-opened');
+    badge.hidden = i !== index;
+    link.setAttribute('aria-describedby', videoDescriptions[i] + (i === index ? ' ' + badge.id : ''));
+  });
+}
 let currentVideo = 0;
 let openedFromVideo = 0;
 let playerSection = '';
@@ -131,7 +152,11 @@ function playVideo(index) {
   document.getElementById('playing-duration-text').textContent =
     link.querySelector('.video-meta .sr-only')?.textContent ?? '';
   nextVideo.hidden = videoLinks.length < 2;
-  nextVideo.textContent = index === videoLinks.length - 1 ? 'Volver al primero ↻' : 'Siguiente video →';
+  const nextAction = index === videoLinks.length - 1 ? 'Volver al primero' : 'Siguiente video';
+  const nextTitle = videoLinks[(index + 1) % videoLinks.length].querySelector('h3').textContent;
+  document.getElementById('next-video-action').textContent = nextAction + (index === videoLinks.length - 1 ? ' ↻' : ' →');
+  document.getElementById('next-video-title').textContent = nextTitle;
+  nextVideo.setAttribute('aria-label', nextAction + ': ' + nextTitle);
   watchLink.href = link.href;
   if (localPreview) {
     const preview = document.createElement('img');
@@ -173,6 +198,7 @@ function playVideo(index) {
     playerSection = location.hash;
     player.showModal();
   }
+  markLastOpened(index);
 }
 if (typeof player.showModal === 'function' && (localPreview || /^https?:$/.test(location.protocol))) {
   videoLinks.forEach((link, index) => {

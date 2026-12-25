@@ -58,6 +58,9 @@ h2 { font-size: clamp(1.5rem,2.2vw,2rem); letter-spacing: -.052em; }
 .video:hover .video-play, .video:focus-visible .video-play { background: #a51d31; border-color: #f5a0aa; }
 .duration { position: absolute; right: .55rem; bottom: .5rem; background: #070a10ee; padding: .18rem .4rem; border-radius: .25rem; font-size: .8rem; font-weight: 700; }
 .topic { font-size: .85rem; font-weight: 700; color: var(--ice); }
+.video-tags { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; }
+.video-last-opened { color: var(--white); background: #24344e; border: 1px solid #7489a7; border-radius: .4rem; padding: .12em .45em; font-size: .75rem; font-weight: 650; min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.video:has(.video-last-opened:not([hidden])) { border-color: var(--ice); }
 .video-copy { padding: 1rem 1.15rem 1.25rem; }
 .video h3 { font-size: 1.28rem; letter-spacing: -.04em; line-height: 1.18; margin: .35rem 0; }
 .video p { font-size: .96rem; }
@@ -166,7 +169,7 @@ nav a[aria-current] { color: var(--ice); text-decoration: underline; text-decora
 #player button { flex: none; font: inherit; font-size: 1.5rem; color: white; background: #24344e; border: 0; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
 #player iframe { display: block; border: 0; width: 100%; aspect-ratio: 16/9; background: black; }
 #player a { color: var(--ice); font-weight: 700; padding: .6rem 0; }
-body:has(#player[open]) { overflow: hidden; }
+body:has(#player[open], #share-dialog[open]) { overflow: hidden; }
 @media (max-width: 54rem) {
   .profile { grid-template-columns: 1.25fr 1fr; }
   .profile-actions > a { padding-inline: .9rem; }
@@ -470,4 +473,34 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
 /* Give short phone screens more room for videos without removing the brand illustration. */
 @media screen and (max-width: 40rem) and (max-height: 48rem) {
   .gamepad { width: min(68%, 12.5rem); }
+}
+
+/* Name the exit when there is room, while retaining the compact sticky icon. */
+#player { container: player-panel / inline-size; }
+#close-video .player-close-label { display: none; }
+@container player-panel (min-width: 18rem) {
+  #player > #close-video {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .3rem;
+    width: max-content;
+    min-width: 44px;
+    height: max(44px, 1.7rem);
+    margin-block-end: calc(-6px - max(44px, 1.7rem));
+    padding-inline: .65rem;
+    border-radius: .55rem;
+    font-size: 1.25rem;
+  }
+  #player > #close-video .player-close-label { display: inline; font-size: .85rem; font-weight: 700; }
+  #player > header { min-block-size: max(56px, calc(1.7rem + 12px)); padding-inline-end: calc(6rem + min(1rem, 4vw)); }
+}
+
+/* Preview the next video's name when the player has enough space.
+   The accessible button name includes it in compact layouts too. */
+#next-video-title { display: none; }
+@media (min-height: 31rem) {
+  @container player-panel (min-width: 18rem) {
+    #next-video-title { display: block; color: var(--soft); font-size: .78em; font-weight: 500; line-height: 1.35; }
+  }
 }
