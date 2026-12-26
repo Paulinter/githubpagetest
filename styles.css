@@ -205,7 +205,7 @@ body:has(#player[open], #share-dialog[open]) { overflow: hidden; }
 
 /* Let enlarged text wrap rather than clip at the edge of the profile. */
 .profile-info, .video-copy, .about > div { min-width: 0; }
-.profile h1, .profile-actions > a, .video-copy, .about > div { overflow-wrap: anywhere; }
+.profile h1, .profile .intro, .profile-actions > a, .video-copy, .about > div { overflow-wrap: anywhere; }
 .profile-actions > a { white-space: normal; flex-shrink: 1; min-width: 0; max-width: 100%; }
 .profile-actions .yt-icon { flex: none; }
 .mast { flex-wrap: wrap; row-gap: .4rem; }
@@ -502,5 +502,29 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
 @media (min-height: 31rem) {
   @container player-panel (min-width: 18rem) {
     #next-video-title { display: block; color: var(--soft); font-size: .78em; font-weight: 500; line-height: 1.35; }
+  }
+}
+
+/* In a short, wide phone layout leave room for the profile actions.
+   Keep the usual spacing for portrait, desktop and enlarged text. */
+@media screen and (orientation: landscape) and (max-height: 30rem) and (min-width: 46.01rem) and (max-width: 64rem) {
+  @container profile-content (min-width: 42rem) {
+    .profile { margin-top: .9rem; }
+    .profile-info { padding-block: 1.1rem; }
+    .profile h1 { margin-block: .5rem; }
+    .profile-actions { margin-top: .8rem; }
+    .profile-video-jump { margin-top: .3rem; }
+  }
+}
+
+/* Stack the profile when enlarged text makes two columns too narrow. */
+@media screen and (min-width: 46.01rem) {
+  @container profile-content (max-width: 30rem) {
+    .profile { grid-template-columns: minmax(0,1fr); }
+    .profile-info { padding: min(1.3rem,5vw) min(1.2rem,5vw) 0; text-align: center; }
+    .handle, .profile-actions { justify-content: center; }
+    .profile h1 { font-size: min(3.3rem,19cqi); }
+    .intro { margin-inline: auto; }
+    .gamepad { width: min(84%,19rem); margin: .3rem auto; }
   }
 }
