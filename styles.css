@@ -528,3 +528,55 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
     .gamepad { width: min(84%,19rem); margin: .3rem auto; }
   }
 }
+
+/* Give the biography and its channel banner the full available width at enlarged text sizes. */
+@media screen and (min-width: 40.01rem) {
+  @container profile-content (max-width: 30rem) {
+    .about { grid-template-columns: minmax(0,1fr); gap: .8rem; }
+  }
+}
+
+/* Keep channel handles on one line when the social sidebar narrows.
+   A medium tablet can fit all three networks using compact cards. */
+#redes { container: social-panel / inline-size; }
+@container social-panel (min-width: 12rem) and (max-width: 16rem) {
+  .social { gap: .55rem; padding-inline: .8rem; }
+}
+@media (min-width: 40.01rem) and (max-width: 54rem) {
+  @container social-panel (min-width: 41rem) and (max-width: 44rem) {
+    .links { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .social { gap: .45rem; padding-inline: .6rem; }
+    .social .icon { width: 2rem; height: 2rem; }
+    .social .icon svg { width: 1.4rem; height: 1.4rem; }
+    .social-out { width: 1.5rem; height: 1.5rem; }
+  }
+}
+
+/* On a wide phone or compact tablet, show both videos together if each card has room. */
+@media screen and (max-width: 40rem) {
+  @container profile-content (min-width: 34rem) {
+    .videos { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+}
+
+/* When the main content is stacked on tablets, let the channel banner
+   and biography share the same full-width reading column. */
+@media screen and (min-width: 40.01rem) and (max-width: 54rem) {
+  .about { grid-template-columns: minmax(0,1fr); gap: .8rem; }
+}
+
+/* Keep the video and both playback navigation actions visible on short desktop windows. */
+@media (orientation: landscape) and (min-height: 30.01rem) and (max-height: 40rem) {
+  @container player-panel (min-width: 36rem) {
+    #player #screen iframe {
+      width: min(100%, calc((100dvh - 11rem) * 16 / 9));
+      margin-inline: auto;
+    }
+    #player #watch-link { min-height: 44px; display: inline-flex; align-items: center; }
+  }
+}
+
+/* Keep the offline playback notice readable when a narrow panel has enlarged text. */
+@container player-panel (max-width: 12rem) {
+  .player-preview-note { padding-inline: min(1rem, 4cqi); overflow-wrap: anywhere; }
+}
