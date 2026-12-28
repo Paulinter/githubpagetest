@@ -580,3 +580,355 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
 @container player-panel (max-width: 12rem) {
   .player-preview-note { padding-inline: min(1rem, 4cqi); overflow-wrap: anywhere; }
 }
+
+/* Keep the header in place while sharing reports success or asks to retry. */
+#share-button:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+}
+#share-button svg { grid-area: 1 / 1; }
+#share-button > span, #share-button::before, #share-button::after {
+  grid-area: 1 / 2;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+#share-button::before, #share-button::after { visibility: hidden; }
+#share-button::before { content: "Compartir"; }
+#share-button::after { content: "Reintentar"; }
+
+/* The playback marker should not move the video title when the visitor returns.
+   On wider cards reserve just one badge line; on narrow/zoomed cards place the
+   badge after the description without reserving an empty multiline region. */
+.video-last-opened { line-height: 1.35; }
+@container video-card (min-width: 14rem) {
+  .video[aria-haspopup="dialog"] .video-tags { min-block-size: calc(1.2525rem + 2px); }
+}
+@container video-card (max-width: 13.999rem) {
+  .video[aria-haspopup="dialog"] .video-copy { display: flex; flex-direction: column; }
+  .video[aria-haspopup="dialog"] .video-tags { display: contents; }
+  .video[aria-haspopup="dialog"] .video-last-opened:not([hidden]) {
+    order: 1;
+    align-self: flex-start;
+    margin-block-start: min(.5rem, 8px);
+  }
+}
+
+/* A link to a particular card lands here without loading the YouTube player. */
+.video[id] { scroll-margin-block-start: 1rem; }
+.video:target { outline: 2px solid var(--ice); outline-offset: 3px; }
+#player #watch-link { min-block-size: 44px; display: inline-flex; align-items: center; }
+#player #share-video:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: .35em min(.65rem, 3vw);
+  border: 1px solid #7489a7;
+  border-radius: .55rem;
+  font: inherit;
+  font-weight: 700;
+}
+#share-video > span, #share-video::before, #share-video::after {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+#share-video::before { content: "Copiar enlace"; visibility: hidden; }
+#share-video::after { content: "Reintentar"; visibility: hidden; }
+
+/* On desktop give the channel identity and biography balanced columns.
+   Preserve the single-column layout when enlarged text needs more room. */
+@media screen and (min-width: 54.01rem) {
+  @container profile-content (min-width: 42rem) {
+    .about { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: clamp(1.25rem,3vw,2.5rem); align-items: start; }
+  }
+}
+
+/* Share from the card itself without loading the video player. */
+.video-card { display: flex; flex-direction: column; min-inline-size: 0; gap: .45rem; }
+.video-card > .video { flex: 1; min-inline-size: 0; }
+.card-share:not([hidden]) {
+  display: grid; grid-template-columns: auto minmax(0,auto); justify-content: center;
+  align-items: center; gap: min(.5rem,2vw); min-block-size: 44px;
+  padding: .4em min(.65rem,3vw); border: 1px solid #7489a7;
+  border-radius: .6rem; color: var(--ice); background: #101e30;
+  cursor: pointer; font-family: inherit; font-size: .9rem; font-weight: 650;
+}
+.card-share:hover { background: #1b3049; border-color: var(--ice); }
+.card-share svg { grid-area: 1 / 1; inline-size: 1rem; block-size: 1rem; }
+.card-share > span, .card-share::before, .card-share::after {
+  grid-area: 1 / 2; min-inline-size: 0; overflow-wrap: anywhere;
+}
+.card-share::before { content: "Copiar enlace"; visibility: hidden; }
+.card-share::after { content: "Reintentar"; visibility: hidden; }
+@container profile-content (max-width: 7rem) {
+  .card-share:not([hidden]) { grid-template-columns: minmax(0,1fr); text-align: center; }
+  .card-share svg { display: none; }
+  .card-share > span, .card-share::before, .card-share::after { grid-area: 1 / 1; }
+}
+@media (forced-colors: active) {
+  .card-share:not([hidden]) { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
+}
+
+
+/* Keep the network name and handle readable when text is enlarged.
+   Decorative icons and padding must not consume the reading column. */
+@container social-panel (max-width: 14rem) {
+  .social {
+    gap: min(.55rem, 3cqi, 12px);
+    padding: min(.8rem, 16px) min(.8rem, 3cqi, 14px);
+    min-block-size: max(44px, min(5.4rem, 130px));
+    border-radius: min(.95rem, 20px);
+  }
+  .social .icon { inline-size: min(2.65rem, 44px); block-size: min(2.65rem, 44px); border-radius: min(.8rem, 13px); }
+  .social .icon svg { inline-size: min(1.7rem, 29px); block-size: min(1.7rem, 29px); }
+  .social > span:nth-child(2) { flex: 1; }
+  .social-out { inline-size: min(1.8rem, 28px); block-size: min(1.8rem, 28px); }
+  .social-out svg { inline-size: min(1rem, 16px); block-size: min(1rem, 16px); }
+}
+@container social-panel (max-width: 9rem) {
+  .social { display: grid; grid-template-columns: minmax(0,1fr); align-content: start; }
+  .social .icon { justify-self: start; }
+  .social-out { display: none; }
+}
+
+/* Use the full mobile player width for the next-video action, and constrain
+   decorative spacing rather than the text at very large font sizes. */
+@container player-panel (max-width: 30rem) {
+  #player > footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    row-gap: min(.75rem, 12px);
+    padding-block: min(.8rem, 14px);
+  }
+  #player > footer > :is(a, button) {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+  }
+  #player #watch-link { padding: min(.6rem, 10px) min(.4rem, 6px); }
+  #player #share-video:not([hidden]), #player #next-video {
+    width: 100%;
+    padding-block: min(.35em, 12px);
+  }
+}
+@container player-panel (min-width: 18rem) and (max-width: 30rem) {
+  #player > footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #player #next-video { grid-column: 1 / -1; }
+  #player #watch-link { border: 1px solid var(--line); border-radius: .55rem; }
+}
+@media (forced-colors: active) {
+  @container player-panel (min-width: 18rem) and (max-width: 30rem) {
+    #player #watch-link { border-color: LinkText; }
+  }
+}
+
+/* Preserve reading width at enlarged text sizes: scale the letters, not the
+   decorative framing around the thumbnail action and video description. */
+@container video-card (max-width: 14rem) {
+  .video-copy {
+    padding: min(1rem, 16px, 6cqi) min(1.15rem, 19px, 6cqi) min(1.25rem, 20px, 6cqi);
+  }
+}
+@container video-card (max-width: 12rem) {
+  .video-meta {
+    padding: min(.5rem, 8px) min(.55rem, 9px, 4cqi);
+    gap: min(.3rem, 6px, 3cqi);
+    align-items: start;
+  }
+  .video-meta .video-play {
+    min-inline-size: 0;
+    padding: min(.34rem, 6px) min(.55rem, 9px, 4cqi);
+    gap: min(.4rem, 7px);
+    border-radius: min(.55rem, 10px);
+  }
+  .video-meta .video-play .yt-icon {
+    inline-size: min(1.25rem, 20px);
+    block-size: min(.91rem, 15px);
+    border-radius: min(.28rem, 5px);
+  }
+  .video-meta .video-play .yt-icon::before {
+    border-block-width: min(.22rem, 4px);
+    border-left-width: min(.36rem, 6px);
+    margin-left: min(.12rem, 2px);
+  }
+  .video-meta .play-label { min-inline-size: 0; overflow-wrap: anywhere; }
+  .video-meta .duration {
+    max-inline-size: 100%;
+    padding: min(.18rem, 4px) min(.4rem, 7px, 4cqi);
+    white-space: nowrap;
+  }
+}
+
+/* Keep the page-link action and the direct YouTube destination distinct. */
+.video-card-actions:not([hidden]) {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 8.5rem),1fr));
+  align-items: stretch; gap: min(.4rem,8px); min-inline-size: 0;
+}
+.card-youtube:not([hidden]) {
+  display: flex; justify-content: center; align-items: center; gap: min(.35em,6px);
+  text-align: center; min-block-size: 44px; min-inline-size: 0;
+  color: var(--white); background: #251824; border: 1px solid #a36b7c; border-radius: .6rem;
+  font-size: .9rem; font-weight: 650; padding: .4em min(.6rem,8px);
+  overflow-wrap: anywhere;
+}
+.card-youtube > span:first-child { min-inline-size: 0; }
+.card-youtube > span[aria-hidden] { flex: none; }
+.card-youtube:hover { background: #43202a; border-color: #ff8090; }
+@container profile-content (max-width: 7rem) {
+  .card-youtube > span[aria-hidden] { display: none; }
+}
+@media (forced-colors: active) {
+  .card-youtube:not([hidden]) { border-color: LinkText; color: LinkText; background: Canvas; }
+}
+
+/* Biography: clearly distinguish both portfolio destinations, with a full
+   reading column and capped decorative spacing when text is enlarged. */
+.about-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 15rem),1fr));
+  gap: min(.6rem,10px); margin-top: .8rem;
+}
+.about-links .related-site {
+  display: flex; align-items: center; justify-content: space-between;
+  min-inline-size: 0; min-block-size: 44px; padding: min(.65rem,10px) min(.8rem,12px);
+  gap: min(.6rem,8px); text-decoration: none; border: 1px solid #6289ae;
+  border-radius: .65rem; background: #142238; line-height: 1.35;
+}
+.about-links .related-site:nth-child(2) {
+  background: var(--panel); color: var(--white); border-color: #7489a7;
+}
+.about-links .related-site:hover { border-color: var(--ice); text-decoration: underline; }
+.about-links .related-site .related-label { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.about-links .related-site > [aria-hidden] { flex: none; font-size: min(1.1rem,20px); }
+@container profile-content (max-width: 12rem) {
+  .about-links .related-site { padding-inline: min(.8rem,3cqi); gap: min(.5rem,5px); }
+  .about-links .related-site > [aria-hidden] { display: none; }
+}
+@media (forced-colors: active) {
+  .about-links .related-site, .about-links .related-site:nth-child(2) {
+    border-color: LinkText; color: LinkText; background: Canvas;
+  }
+}
+
+/* Keep decorative accents from consuming the reading width at large text sizes. */
+.section-head h2 { gap: min(.65rem,10px); }
+.section-head h2::before { width: min(.28rem,5px); height: min(.85em,28px); }
+#videos .section-head { column-gap: min(.65rem,8px); }
+#videos .section-head a {
+  display: inline-block; min-block-size: 44px; padding: min(.65rem,10px) min(.5rem,8px);
+  border: 1px solid #6289ae; border-radius: .65rem; background: #142238;
+  line-height: 1.35; overflow-wrap: anywhere;
+}
+#videos .section-head a > span { font-size: min(1em,20px); }
+#videos .section-head a:hover { border-color: var(--ice); }
+@container profile-content (max-width: 9rem) {
+  .section-head h2 { display: block; }
+  .section-head h2::before { display: block; width: 24px; height: 4px; margin: 0 0 6px; }
+  #videos .section-head a { padding-inline: min(.5rem,2cqi); }
+}
+@media (forced-colors: active) {
+  #videos .section-head a { border-color: LinkText; color: LinkText; background: Canvas; }
+  .section-head h2::before { background: CanvasText; forced-color-adjust: none; }
+}
+
+/* Compact header chrome for enlarged text without reducing text size. */
+@container mast (max-width: 13rem) {
+  #share-button:not([hidden]) {
+    min-block-size: max(44px,1.4em);
+    padding: min(.3rem,8px) min(.6rem,10px);
+    gap: min(.35rem,8px);
+    line-height: 1.25;
+  }
+  #share-button svg { width: min(1rem,24px); height: min(1rem,24px); }
+  .mast nav a {
+    min-block-size: max(44px,1.5em);
+    padding: min(.25rem,5px) min(.2rem,5px);
+    line-height: 1.25;
+  }
+  .mast nav { gap: min(.35rem,8px); padding-top: min(.45rem,8px); }
+  .brand { gap: min(.35rem,8px); }
+  .brand i { width: min(1.5rem,24px); height: min(1.15rem,18px); border-left-width: 7px; border-right-width: 13px; }
+}
+@media (max-width: 40rem) {
+  .mast { padding-block: min(.65rem,11px); row-gap: min(.4rem,8px); }
+}
+@container mast (max-width: 9rem) {
+  #share-button:not([hidden]) { grid-template-columns: minmax(0,1fr); }
+  #share-button svg { display: none; }
+  #share-button > span, #share-button::before, #share-button::after { grid-area: 1 / 1; }
+
+  .mast .brand { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; line-height: 1.08; }
+  .brand i { justify-self: start; }
+  .mast nav a { justify-content: start; text-align: start; }
+  .mast nav a[aria-current] { text-underline-offset: .18em; }
+}
+
+/* At enlarged text sizes preserve the content and controls, not oversized decoration. */
+@container profile-content (max-width: 13rem) {
+  .profile { border-radius: min(1.5rem,24px); margin-top: min(1.6rem,22px); }
+  .profile-info { padding: min(1.3rem,20px) min(1.2rem,3cqi) 0; }
+  .handle { gap: min(.75rem,10px); }
+  .avatar { width: min(2.9rem,64px); }
+  .profile h1 { margin-block: min(.75rem,16px); }
+  .profile-actions { margin-top: min(1.55rem,18px); gap: min(.7rem,8px); }
+  .profile-actions > a {
+    flex: 1 1 100%; min-block-size: max(44px,1.45em);
+    padding: min(.75rem,10px) min(.65rem,3cqi);
+    gap: min(.5rem,8px); line-height: 1.3;
+    border-radius: min(.8rem,14px);
+  }
+  .profile-actions .yt-icon { width: min(1.25rem,24px); height: min(.91rem,18px); border-radius: min(.28rem,5px); }
+  .profile-actions .yt-icon::before { border-block-width: min(.22rem,4px); border-left-width: min(.36rem,7px); margin-left: min(.12rem,2px); }
+  .cta-secondary span:last-child { font-size: min(1.1em,22px); }
+  .profile-video-jump { margin-top: min(.55rem,10px); padding-block: min(.45rem,8px); gap: min(.45rem,8px); line-height: 1.3; }
+  .profile-video-jump span { font-size: min(1em,24px); }
+  .gamepad { margin-block: min(.3rem,8px); }
+}
+@container profile-content (max-width: 9rem) {
+  .profile-actions .yt-icon, .cta-secondary > [aria-hidden], .profile-video-jump > [aria-hidden] { display: none; }
+  .profile-actions > a { padding-inline: min(.4rem,2cqi); }
+}
+
+/* Keep the footer shortcuts together on phones and at enlarged text sizes. */
+body > footer {
+  gap: min(.85rem,12px); padding-block: min(1.4rem,24px);
+}
+body > footer > span:first-child { flex: 1 1 min(100%,13rem); margin-inline-end: 0; }
+body > footer .footer-actions {
+  display: grid; flex: 1 1 min(100%,18rem); max-inline-size: min(100%,22rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,8.6em),1fr));
+  gap: min(.55rem,8px); min-inline-size: 0; margin-inline-start: auto;
+}
+body > footer .footer-actions a {
+  justify-content: center; gap: min(.4rem,6px); min-inline-size: 0;
+  padding: min(.35rem,6px) min(.4rem,6px); text-align: center;
+  border: 1px solid #7489a7; border-radius: .55rem; background: var(--panel); color: var(--white);
+}
+body > footer .footer-actions a span { margin: 0; color: var(--ice); }
+body > footer .footer-actions a:hover, body > footer .footer-actions a:focus-visible { border-color: var(--ice); }
+@media (max-width: 640px) {
+  body > footer > span:first-child { flex-basis: 100%; }
+  body > footer .footer-actions { max-inline-size: 100%; }
+}
+@media (forced-colors: active) {
+  body > footer .footer-actions a { border-color: LinkText; }
+}
+
+/* Compact video actions on intermediate card widths without shrinking text. */
+.video-card { container: video-actions / inline-size; }
+@container video-actions (min-width: 15rem) and (max-width: 19rem) {
+  .video-card-actions:not([hidden]) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .card-share:not([hidden]) {
+    grid-template-columns: minmax(0,1fr);
+    padding: 2px 5px; line-height: 1.3; text-align: center;
+  }
+  .card-share svg { display: none; }
+  .card-share > span, .card-share::before, .card-share::after { grid-area: 1 / 1; }
+  .card-youtube:not([hidden]) { padding: 2px 5px; gap: 3px; line-height: 1.3; }
+}

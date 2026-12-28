@@ -13,22 +13,46 @@ const sectionNames = new Map([
   ['#redes', 'Mis redes'],
   ['#sobre-mi', 'Sobre mí'],
 ]);
+const videoNames = new Map([...document.querySelectorAll('.video[id]')].map(link =>
+  ['#' + link.id, link.querySelector('h3').textContent]));
+for (const [hash, title] of videoNames) sectionNames.set(hash, title);
 const shareUrlLabel = document.querySelector('label[for="share-url"]');
+const shareHelp = document.getElementById('share-help');
+const defaultShareHelp = shareHelp.textContent;
+const previewVideoShareHelp = 'El enlace abrirá este video en la página cuando se publique esta mejora. ' +
+  'Toca el campo para seleccionar todo y elige Copiar. Con teclado, usa Ctrl+C (Cmd+C en Mac).';
+let manualShareTrigger = shareButton;
+function showManualShare(label, url, trigger, help = defaultShareHelp) {
+  manualShareTrigger = trigger;
+  shareUrlLabel.textContent = label;
+  shareUrl.value = url;
+  shareHelp.textContent = help;
+  shareDialog.showModal();
+  shareUrl.focus();
+  shareUrl.select();
+}
 let shareInProgress = false;
 let labelTimer;
 let shareRevision = 0;
 shareDialog.addEventListener('close', () => {
-  if (!shareDialog.open && document.activeElement === document.body) shareButton.focus();
+  if (!shareDialog.open && document.activeElement === document.body &&
+      manualShareTrigger?.isConnected && !manualShareTrigger.closest('dialog:not([open])')) manualShareTrigger.focus();
 });
 
-function shareIsVisible() {
-  const rect = shareButton.getBoundingClientRect();
+function shareIsVisible(button = shareButton) {
+  const rect = button.getBoundingClientRect();
   const viewport = window.visualViewport;
   const top = viewport?.offsetTop ?? 0;
   const bottom = top + (viewport?.height ?? window.innerHeight);
   const left = viewport?.offsetLeft ?? 0;
   const right = left + (viewport?.width ?? window.innerWidth);
-  return rect.bottom > top && rect.top < bottom && rect.right > left && rect.left < right;
+  const dialog = button.closest('dialog[open]');
+  const clip = dialog?.getBoundingClientRect();
+  // A scrolling dialog can clip its own controls even within the viewport.
+  return rect.bottom > Math.max(top, clip?.top ?? top) &&
+    rect.top < Math.min(bottom, clip?.bottom ?? bottom) &&
+    rect.right > Math.max(left, clip?.left ?? left) &&
+    rect.left < Math.min(right, clip?.right ?? right);
 }
 
 shareButton?.addEventListener('click', async () => {
@@ -49,6 +73,10 @@ shareButton?.addEventListener('click', async () => {
     url: baseUrl + (section ? location.hash : ''),
   };
   try {
+    if (location.protocol === 'file:' && videoNames.has(location.hash)) {
+      showManualShare('Enlace a «' + section + '»', data.url, shareButton, previewVideoShareHelp);
+      return;
+    }
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share(data);
@@ -71,11 +99,7 @@ shareButton?.addEventListener('click', async () => {
         setShareLabel('Reintentar');
         return;
       }
-      shareUrlLabel.textContent = section ? 'Enlace a «' + section + '»' : 'Enlace de la página';
-      shareUrl.value = data.url;
-      shareDialog.showModal();
-      shareUrl.focus();
-      shareUrl.select();
+      showManualShare(section ? 'Enlace a «' + section + '»' : 'Enlace de la página', data.url, shareButton);
     }
   } finally {
     shareInProgress = false;
@@ -88,7 +112,8 @@ if (typeof shareDialog.showModal === 'function') shareButton.hidden = false;
 const sectionLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
 function setShareLabel(text = 'Compartir') {
   const section = sectionNames.get(location.hash);
-  const action = section ? 'Compartir sección: ' + section : 'Compartir este perfil';
+  const action = videoNames.has(location.hash) ? 'Compartir video: ' + section
+    : section ? 'Compartir sección: ' + section : 'Compartir este perfil';
   const label = text === 'Compartir' ? action : text + '. ' + action;
   shareButton.querySelector('span').textContent = text;
   shareButton.setAttribute('aria-label', label);
@@ -97,7 +122,7 @@ function setShareLabel(text = 'Compartir') {
 function markCurrentSection() {
   setShareLabel();
   for (const link of sectionLinks) {
-    if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+    if (link.hash === (videoNames.has(location.hash) ? '#videos' : location.hash)) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
 }
@@ -124,6 +149,113 @@ const nextVideo = document.getElementById('next-video');
 const videoPosition = document.getElementById('video-position');
 const localPreview = location.protocol === 'file:';
 const videoLinks = [...document.querySelectorAll('.video')];
+const videoCopy = document.getElementById('share-video');
+const videoCopyStatus = document.getElementById('video-share-status');
+let videoCopyRevision = 0;
+let videoCopyTimer;
+let currentVideoTitle = '';
+function setVideoCopyLabel(text = 'Copiar enlace') {
+  videoCopy.querySelector('span').textContent = text;
+  videoCopy.setAttribute('aria-label', (text === 'Copiar enlace' ? '' : text + '. ') +
+    'Copiar enlace al video: ' + currentVideoTitle);
+}
+function resetVideoCopy(title = currentVideoTitle) {
+  videoCopyRevision++;
+  clearTimeout(videoCopyTimer);
+  currentVideoTitle = title;
+  videoCopyStatus.textContent = '';
+  setVideoCopyLabel();
+}
+videoCopy.addEventListener('click', async () => {
+  if (!player.open || shareDialog.open) return;
+  const revision = ++videoCopyRevision;
+  const startingFocus = document.activeElement;
+  const startingVisible = shareIsVisible(videoCopy);
+  const url = 'https://pagina-web-paulinter.onrender.com/#' + videoLinks[currentVideo].id;
+  const label = 'Enlace a «' + currentVideoTitle + '»';
+  clearTimeout(videoCopyTimer);
+  videoCopyStatus.textContent = '';
+  setVideoCopyLabel();
+  if (localPreview) {
+    showManualShare(label, url, videoCopy, previewVideoShareHelp);
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    if (revision !== videoCopyRevision || !player.open) return;
+    videoCopyStatus.textContent = 'Enlace al video copiado.';
+    setVideoCopyLabel('Copiado');
+    videoCopyTimer = setTimeout(() => setVideoCopyLabel(), 2200);
+  } catch {
+    if (revision !== videoCopyRevision || !player.open) return;
+    // Do not interrupt the video again if the visitor has scrolled away.
+    if ((startingVisible && !shareIsVisible(videoCopy)) ||
+        (document.activeElement !== videoCopy && document.activeElement !== startingFocus)) {
+      videoCopyStatus.textContent = 'No se pudo copiar. Vuelve a usar Copiar enlace para verlo.';
+      setVideoCopyLabel('Reintentar');
+      return;
+    }
+    showManualShare(label, url, videoCopy);
+  }
+});
+// Share a specific video from its card without starting playback or contacting YouTube.
+let cardShareRevision = 0;
+const cardShares = [...document.querySelectorAll('.card-share')];
+function setCardShareLabel(button, text = 'Copiar enlace') {
+  const title = videoNames.get('#' + button.dataset.video);
+  button.querySelector('span').textContent = text;
+  button.setAttribute('aria-label', (text === 'Copiar enlace' ? '' : text + '. ') + 'Copiar enlace al video: ' + title);
+}
+if (typeof shareDialog.showModal === 'function') cardShares.forEach(button => {
+  const status = button.nextElementSibling;
+  const title = videoNames.get('#' + button.dataset.video);
+  button.closest('.video-card-actions').hidden = false;
+  let timer;
+  let pending = false;
+  button.hidden = false;
+  setCardShareLabel(button);
+  button.addEventListener('click', async () => {
+    if (pending || player.open || shareDialog.open) return;
+    const revision = ++cardShareRevision;
+    const initialFocus = document.activeElement;
+    const startingVisible = shareIsVisible(button);
+    const url = 'https://pagina-web-paulinter.onrender.com/#' + button.dataset.video;
+    const label = 'Enlace a «' + title + '»';
+    clearTimeout(timer);
+    status.textContent = '';
+    setCardShareLabel(button);
+    if (localPreview) {
+      showManualShare(label, url, button, previewVideoShareHelp);
+      return;
+    }
+    pending = true;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (revision !== cardShareRevision || player.open || shareDialog.open) return;
+      status.textContent = 'Enlace a «' + title + '» copiado.';
+      setCardShareLabel(button, 'Copiado');
+      timer = setTimeout(() => setCardShareLabel(button), 2200);
+    } catch {
+      if (revision !== cardShareRevision || player.open || shareDialog.open) return;
+      // A delayed denial must not pull a visitor back to a card they have left.
+      if ((startingVisible && !shareIsVisible(button)) ||
+          (document.activeElement !== button && document.activeElement !== initialFocus)) {
+        status.textContent = 'No se pudo copiar. Vuelve a usar Copiar enlace para verlo.';
+        setCardShareLabel(button, 'Reintentar');
+        return;
+      }
+      showManualShare(label, url, button);
+    } finally {
+      pending = false;
+    }
+  });
+  window.addEventListener('hashchange', () => {
+    cardShareRevision++;
+    clearTimeout(timer);
+    status.textContent = '';
+    setCardShareLabel(button);
+  });
+});
 const videoDescriptions = videoLinks.map(link => link.getAttribute('aria-describedby') ?? '');
 function markLastOpened(index) {
   videoLinks.forEach((link, i) => {
@@ -141,6 +273,8 @@ function playVideo(index) {
   currentVideo = index;
   const link = videoLinks[index];
   const title = link.querySelector('h3').textContent;
+  resetVideoCopy(title);
+  videoCopy.hidden = false;
   const id = new URL(link.href).searchParams.get('v');
   document.getElementById('playing').textContent = title;
   videoPosition.textContent = 'Video ' + (index + 1) + ' de ' + videoLinks.length;
@@ -203,6 +337,9 @@ function playVideo(index) {
 if (typeof player.showModal === 'function' && (localPreview || /^https?:$/.test(location.protocol))) {
   videoLinks.forEach((link, index) => {
     link.setAttribute('aria-haspopup', 'dialog');
+    const actions = link.closest('.video-card').querySelector('.video-card-actions');
+    actions.hidden = false;
+    actions.querySelector('.card-youtube').hidden = false;
     link.querySelector('.play-label').textContent = localPreview ? 'Vista previa' : 'Reproducir';
     link.addEventListener('click', (event) => {
       if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button !== 0) return;
@@ -217,6 +354,7 @@ nextVideo.addEventListener('click', () => {
 document.getElementById('close-video').addEventListener('click', () => player.close());
 player.addEventListener('close', () => {
   if (player.open) return;
+  resetVideoCopy();
   clearTimeout(playerHintTimer);
   screenArea.replaceChildren();
   const focused = document.activeElement;
