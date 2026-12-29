@@ -1,11 +1,48 @@
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
+const printProfile = document.getElementById('print-profile');
+if (typeof window.print === 'function') {
+  printProfile.closest('.profile-print').hidden = false;
+  printProfile.addEventListener('click', () => window.print());
+}
 
 const shareButton = document.getElementById('share-button');
 const shareStatus = document.getElementById('share-status');
 
 const shareDialog = document.getElementById('share-dialog');
 const shareUrl = document.getElementById('share-url');
+const openPublicShare = document.getElementById('share-open-public');
+const shareRetry = document.getElementById('share-retry');
+const shareRetryStatus = document.getElementById('share-retry-status');
+let retryRequest = 0;
+function resetShareRetry() {
+  retryRequest++;
+  shareRetry.removeAttribute('aria-disabled');
+  shareRetry.removeAttribute('aria-busy');
+  shareRetryStatus.textContent = '';
+  shareRetry.hidden = typeof navigator.clipboard?.writeText !== 'function';
+}
+shareRetry.addEventListener('click', async () => {
+  if (!shareDialog.open || shareRetry.getAttribute('aria-disabled') === 'true') return;
+  const request = ++retryRequest;
+  const url = shareUrl.value;
+  shareRetry.setAttribute('aria-disabled', 'true');
+  shareRetry.setAttribute('aria-busy', 'true');
+  shareRetryStatus.textContent = 'Copiando enlace…';
+  try {
+    await navigator.clipboard.writeText(url);
+    if (request !== retryRequest || !shareDialog.open) return;
+    shareRetryStatus.textContent = 'Enlace copiado al portapapeles.';
+  } catch {
+    if (request !== retryRequest || !shareDialog.open) return;
+    shareRetryStatus.textContent = 'No se pudo copiar. Selecciona el campo y elige Copiar.';
+  } finally {
+    if (request === retryRequest && shareDialog.open) {
+      shareRetry.removeAttribute('aria-disabled');
+      shareRetry.removeAttribute('aria-busy');
+    }
+  }
+});
 shareUrl.addEventListener('focus', () => shareUrl.select());
 shareUrl.addEventListener('click', () => shareUrl.select());
 const sectionNames = new Map([
@@ -19,13 +56,17 @@ for (const [hash, title] of videoNames) sectionNames.set(hash, title);
 const shareUrlLabel = document.querySelector('label[for="share-url"]');
 const shareHelp = document.getElementById('share-help');
 const defaultShareHelp = shareHelp.textContent;
-const previewVideoShareHelp = 'El enlace abrirá este video en la página cuando se publique esta mejora. ' +
+const previewVideoShareHelp = 'El enlace lleva a la tarjeta del video en la página publicada, sin iniciar la reproducción. ' +
   'Toca el campo para seleccionar todo y elige Copiar. Con teclado, usa Ctrl+C (Cmd+C en Mac).';
 let manualShareTrigger = shareButton;
 function showManualShare(label, url, trigger, help = defaultShareHelp) {
   manualShareTrigger = trigger;
   shareUrlLabel.textContent = label;
   shareUrl.value = url;
+  resetShareRetry();
+  openPublicShare.hidden = location.protocol !== 'file:';
+  if (!openPublicShare.hidden) openPublicShare.href = url;
+  else openPublicShare.removeAttribute('href');
   shareHelp.textContent = help;
   shareDialog.showModal();
   shareUrl.focus();
@@ -112,10 +153,12 @@ if (typeof shareDialog.showModal === 'function') shareButton.hidden = false;
 const sectionLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
 function setShareLabel(text = 'Compartir') {
   const section = sectionNames.get(location.hash);
-  const action = videoNames.has(location.hash) ? 'Compartir video: ' + section
-    : section ? 'Compartir sección: ' + section : 'Compartir este perfil';
+  const visible = videoNames.has(location.hash) ? 'Compartir video'
+    : ({ '#videos': 'Compartir videos', '#redes': 'Compartir redes', '#sobre-mi': 'Compartir Sobre mí' }[location.hash] || 'Compartir perfil');
+  const action = videoNames.has(location.hash) ? visible + ': ' + section : visible;
   const label = text === 'Compartir' ? action : text + '. ' + action;
-  shareButton.querySelector('span').textContent = text;
+  shareButton.dataset.shareLabel = visible;
+  shareButton.querySelector('span').textContent = text === 'Compartir' ? visible : text;
   shareButton.setAttribute('aria-label', label);
   shareButton.title = label;
 }
@@ -257,13 +300,23 @@ if (typeof shareDialog.showModal === 'function') cardShares.forEach(button => {
   });
 });
 const videoDescriptions = videoLinks.map(link => link.getAttribute('aria-describedby') ?? '');
-function markLastOpened(index) {
+function describeVideoTargets() {
   videoLinks.forEach((link, i) => {
-    const badge = link.querySelector('.video-last-opened');
-    badge.hidden = i !== index;
-    link.setAttribute('aria-describedby', videoDescriptions[i] + (i === index ? ' ' + badge.id : ''));
+    const targetBadge = link.querySelector('.video-link-target');
+    const openedBadge = link.querySelector('.video-last-opened');
+    link.setAttribute('aria-describedby', videoDescriptions[i] +
+      (location.hash === '#' + link.id ? ' ' + targetBadge.id : '') +
+      (!openedBadge.hidden ? ' ' + openedBadge.id : ''));
   });
 }
+function markLastOpened(index) {
+  videoLinks.forEach((link, i) => {
+    link.querySelector('.video-last-opened').hidden = i !== index;
+  });
+  describeVideoTargets();
+}
+describeVideoTargets();
+window.addEventListener('hashchange', describeVideoTargets);
 let currentVideo = 0;
 let openedFromVideo = 0;
 let playerSection = '';

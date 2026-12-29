@@ -593,7 +593,7 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
   overflow-wrap: anywhere;
 }
 #share-button::before, #share-button::after { visibility: hidden; }
-#share-button::before { content: "Compartir"; }
+#share-button::before { content: attr(data-share-label); }
 #share-button::after { content: "Reintentar"; }
 
 /* The playback marker should not move the video title when the visitor returns.
@@ -931,4 +931,272 @@ body > footer .footer-actions a:hover, body > footer .footer-actions a:focus-vis
   .card-share svg { display: none; }
   .card-share > span, .card-share::before, .card-share::after { grid-area: 1 / 1; }
   .card-youtube:not([hidden]) { padding: 2px 5px; gap: 3px; line-height: 1.3; }
+}
+
+/* Return to the main menu after a long, stacked section without a sticky header. */
+.return-menu {
+  display: none; align-items: center; justify-content: space-between;
+  gap: min(.6rem,10px); min-height: 44px; max-width: 100%; width: fit-content;
+  margin-block-start: min(.9rem,14px); padding: min(.5rem,8px) min(.8rem,13px);
+  color: var(--ice); background: #101726; border: 1px solid #7489a7;
+  border-radius: .65rem; font-weight: 700; overflow-wrap: anywhere;
+}
+.return-menu > span { flex: none; }
+.return-menu:hover { border-color: var(--ice); background: #172e43; }
+@media screen and (max-width: 54rem) { .return-menu { display: flex; } }
+@container profile-content (max-width: 43rem) { .return-menu { display: flex; } }
+@media (forced-colors: active) { .return-menu { border-color: LinkText; color: LinkText; background: Canvas; } }
+@media print { .return-menu { display: none !important; } }
+
+/* Verify the real public destination from an offline copy without copying a URL. */
+.preview-open-public:not([hidden]) {
+  display: flex; align-items: center; justify-content: space-between; gap: min(.5rem,8px);
+  min-height: 44px; margin-block-start: min(.65rem,10px); padding: min(.5rem,8px) min(.65rem,12px);
+  border: 1px solid #7489a7; border-radius: .55rem; background: var(--bg);
+  color: var(--ice); font-weight: 700; overflow-wrap: anywhere;
+}
+.preview-open-public > span { flex: none; }
+.preview-open-public:hover { border-color: var(--ice); }
+@media (forced-colors: active) { .preview-open-public { border-color: LinkText; background: Canvas; color: LinkText; } }
+
+/* Three compact network cards on wide phones and small tablets. Keep the
+   username on its own row and preserve the full-width layout when enlarged. */
+@media screen and (min-width: 576px) and (max-width: 719px) {
+  @container social-panel (min-width: 34rem) {
+    .links { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .social {
+      display: grid; grid-template-columns: minmax(0,1fr) auto;
+      grid-template-rows: auto 1fr; gap: .4rem .5rem;
+      align-items: center; padding: .65rem .7rem; min-height: 0;
+    }
+    .social .icon { width: 2rem; height: 2rem; grid-area: 1 / 1; }
+    .social .icon svg { width: 1.4rem; height: 1.4rem; }
+    .social > span:nth-child(2) { grid-area: 2 / 1 / 3 / -1; align-self: start; }
+    .social-out { grid-area: 1 / 2; width: 1.5rem; height: 1.5rem; margin: 0; }
+    .social-out svg { width: .9rem; height: .9rem; }
+  }
+}
+
+/* Wide phones have enough room for a video thumbnail beside its description,
+   while the two full-width actions stay underneath. Keep stacked cards when
+   text is enlarged and the existing two-card grid from 576px. */
+@media screen and (min-width: 480px) and (max-width: 575px) {
+  @container profile-content (min-width: 27rem) {
+    #videos .video { display: grid; grid-template-columns: minmax(0,43%) minmax(0,1fr); align-items: stretch; }
+    #videos .thumb { aspect-ratio: auto; display: flex; flex-direction: column; justify-content: center; }
+    #videos .thumb img { aspect-ratio: 16/9; height: auto; object-fit: cover; }
+    #videos .video-meta { position: static; padding: .35rem .4rem; gap: .25rem; justify-content: space-between; }
+    #videos .video-meta .video-play { padding: .24rem .35rem; line-height: 1.3; gap: .25rem; }
+    #videos .video-meta .duration { padding-inline: .25rem; }
+    #videos .video-copy { padding: .7rem .75rem; align-self: center; }
+    #videos .video-tags { gap: .2rem .4rem; }
+  }
+}
+
+/* A shared video URL identifies one card, without implying playback. */
+.video-link-target { display: none; }
+.video:target { border-color: var(--ice); box-shadow: 0 0 0 2px var(--ice); }
+.video:target .video-link-target {
+  display: inline-block; color: #090e19; background: var(--ice);
+  border: 1px solid var(--ice); border-radius: .4rem;
+  padding: .12em .45em; font-size: .75rem; font-weight: 700;
+  min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+  .video:target { border-color: Highlight; outline: 2px solid Highlight; outline-offset: 0; }
+  .video:target .video-link-target { color: HighlightText; background: Highlight; border-color: Highlight; forced-color-adjust: none; }
+  .video:target:focus-visible { outline: 3px solid Highlight; outline-offset: 4px; }
+}
+@media print {
+  .video:target { box-shadow: none; }
+  .video:target .video-link-target { display: none; }
+}
+
+/* Print/PDF is a compact profile, not a screenshot of the dark interface. */
+.print-site-url { display: none; }
+@media print {
+  @page { margin: 13mm; }
+  :root {
+    color-scheme: light; font-size: 11pt;
+    --bg: #fff; --panel: #fff; --white: #172132;
+    --soft: #334458; --ice: #174f76; --line: #a3b2c3;
+    background: #fff; color: var(--white);
+  }
+  body { background: #fff; color: var(--white); }
+  .bar, .skip, .local-preview-note, .gamepad, .profile-video-jump,
+  .profile-actions, .video-play, .video-card-actions, .video-last-opened,
+  .video-link-target, .social-out, .return-menu, .footer-actions, dialog,
+  .section-head a { display: none !important; }
+  .wrap { width: 100%; max-width: none; container-type: normal; }
+  .profile { display: block; margin: 0 0 1rem; padding: 0 0 .7rem;
+    background: none; border: 0; border-bottom: 1px solid var(--line);
+    border-radius: 0; box-shadow: none; overflow: visible; break-inside: avoid; }
+  .profile::before, .section-head h2::before { display: none; }
+  .profile-info { padding: 0; }
+  .profile h1 { font-size: 25pt; color: var(--white); margin: .15rem 0 .3rem; }
+  .profile h1 span { color: #9e243c; }
+  .avatar { width: 28pt; height: 28pt; border: 1px solid var(--line); }
+  .intro { max-width: none; font-size: 11pt; color: var(--soft); }
+  .columns { display: block; margin: .75rem 0; }
+  .section-head { min-height: 0; margin: .55rem 0 .4rem; }
+  .section-head h2, .about h2 { font-size: 15pt; color: var(--white); break-after: avoid; }
+  .videos { display: grid; grid-template-columns: 1fr; gap: .5rem; }
+  .video-card { break-inside: avoid; }
+  .video-card > .video { display: grid; grid-template-columns: 105pt minmax(0,1fr);
+    gap: .5rem; align-items: start; container-type: normal; border: 1px solid var(--line);
+    border-radius: .4rem; padding: .45rem; background: #fff; box-shadow: none; outline: none; }
+  .video .thumb { aspect-ratio: auto; background: none; border-radius: .25rem; overflow: visible; }
+  .video .thumb img { aspect-ratio: 16 / 9; width: 100%; height: auto; object-fit: contain; }
+  .video .video-meta { position: static; padding: 0; margin-top: .15rem; }
+  .video .duration { color: var(--soft); background: none; padding: 0; font-size: 9pt; }
+  .video-copy { padding: 0; }
+  .video h3 { margin: .12rem 0; font-size: 12pt; color: var(--white); }
+  .video p { font-size: 10pt; }
+  .topic { font-size: 9pt; }
+  .video::after { content: attr(href); grid-column: 2; color: var(--ice);
+    font-size: 8.5pt; overflow-wrap: anywhere; }
+  #redes { margin-top: .75rem; }
+  .links { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; }
+  .social { display: block; min-height: 0; padding: .45rem; border: 1px solid var(--line);
+    background: #fff; border-radius: .4rem; color: var(--white); break-inside: avoid; }
+  .social .icon { display: none; }
+  .social small { color: var(--soft); font-size: 9pt; }
+  .social::after { content: attr(href); display: block; margin-top: .25rem;
+    font-size: 8pt; color: var(--ice); overflow-wrap: anywhere; }
+  .about { display: block; padding: .65rem 0; border-top: 1px solid var(--line);
+    break-inside: avoid; }
+  .about .banner { display: block; width: min(100%, 300pt); height: auto; max-height: none;
+    object-fit: contain; margin: .3rem 0; }
+  .about h3 { font-size: 12pt; margin: .4rem 0 .2rem; }
+  .about p { font-size: 10pt; }
+  .about-links { display: block; margin: .35rem 0 0; }
+  .about-links .related-site, .about-links .related-site:nth-child(2) {
+    display: block; min-height: 0; padding: .15rem 0; border: 0; background: none;
+    color: var(--ice); font-size: 9pt; text-decoration: underline; }
+  .about-links .related-site > [aria-hidden] { display: none; }
+  .about-links .related-site::after { content: " — " attr(href); overflow-wrap: anywhere; }
+  body > footer.wrap { display: block; padding: .4rem 0 0; border-top: 1px solid var(--line);
+    color: var(--soft); font-size: 9pt; break-inside: avoid; }
+  .print-site-url { display: block; color: var(--ice); margin-top: .15rem; overflow-wrap: anywhere; }
+}
+
+/* Retry copying the same URL without closing or reopening a dialog. */
+#share-dialog #share-retry:not([hidden]) {
+  display: block; width: 100%; min-width: 0; min-height: 44px;
+  margin-block-start: min(.65rem,10px); padding: min(.55rem,8px) min(.65rem,10px);
+  line-height: 1.3; overflow-wrap: anywhere;
+}
+#share-dialog #share-retry[aria-disabled="true"] { cursor: progress; }
+#share-dialog #share-retry-status { margin: min(.45rem,8px) 0 0; color: var(--soft); overflow-wrap: anywhere; }
+#share-dialog #share-retry-status:empty { margin: 0; }
+@media (forced-colors: active) {
+  #share-dialog #share-retry { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+}
+
+/* Inspect the original panoramic channel art without enlarging the entire page. */
+.banner-zoom { margin-block-start: min(.65rem,10px); min-width: 0; }
+.banner-zoom summary {
+  min-height: 44px; padding: min(.55rem,10px) min(.65rem,12px);
+  border: 1px solid #7588a3; border-radius: min(.65rem,10px);
+  color: var(--ice); cursor: pointer; font-weight: 700; line-height: 1.4;
+  overflow-wrap: anywhere; list-style-position: inside;
+}
+.banner-zoom summary:hover { border-color: var(--ice); }
+.banner-zoom[open] summary { border-color: var(--ice); background: #142438; }
+.banner-zoom p { margin-block: min(.55rem,10px); font-size: .88em; }
+.banner-zoom-scroll {
+  overflow-x: auto; overflow-y: hidden; max-width: 100%; border: 1px solid #7588a3;
+  border-radius: min(.65rem,10px); scrollbar-color: var(--ice) #152237;
+  overscroll-behavior-inline: contain;
+}
+.banner-zoom-image { display: block; width: 1138px; max-width: none; height: auto; }
+.banner-zoom :focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .banner-zoom summary, .banner-zoom[open] summary, .banner-zoom-scroll { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+  .banner-zoom :focus-visible { outline-color: Highlight; }
+  .banner-zoom-scroll { scrollbar-color: auto; }
+}
+@media print { .banner-zoom { display: none !important; } }
+
+/* Explicit access to the existing one-page print layout. */
+.profile-print:not([hidden]) {
+  margin-block-start: min(.8rem,13px); padding: min(.65rem,10px);
+  min-width: 0; border: 1px solid #7489a7; border-radius: min(.65rem,10px);
+  background: var(--panel);
+}
+#print-profile {
+  display: flex; align-items: center; justify-content: center; gap: min(.45rem,7px);
+  width: 100%; min-width: 0; min-height: 44px; padding: min(.4rem,7px);
+  border: 1px solid #7489a7; border-radius: min(.5rem,8px); background: #172d45;
+  color: var(--white); font: inherit; font-weight: 700; cursor: pointer;
+  text-align: center; overflow-wrap: anywhere;
+}
+#print-profile svg { width: 1.15em; height: 1.15em; max-width: 22px; max-height: 22px; flex: 0 0 auto; color: var(--ice); }
+#print-profile span { min-width: 0; }
+#print-profile:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+#print-profile:hover { border-color: var(--ice); }
+.about #print-profile-note { margin: min(.35rem,6px) 0 0; color: var(--soft); overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  .profile-print { border-color: CanvasText; background: Canvas; }
+  #print-profile { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  #print-profile svg { color: ButtonText; }
+  #print-profile:focus-visible { outline-color: Highlight; }
+}
+@media print { .profile-print { display: none !important; } }
+
+/* Wide phones and compact tablets: put the illustration beside the profile
+   instead of consuming a separate row. Keep exactly the established text
+   size and retain the stacked layout for larger text. */
+@media screen and (min-width: 576px) and (max-width: 736px) {
+  @container profile-content (min-width: 33rem) {
+    .profile { grid-template-columns: minmax(0,64%) minmax(0,36%); }
+    .profile-info { padding: 1.25rem .5rem 1.25rem 1.25rem; text-align: start; }
+    .handle, .profile-actions { justify-content: start; }
+    .profile .intro { margin-inline: 0; }
+    .profile-actions > a { flex: 0 1 auto; }
+    .profile .gamepad { width: 100%; max-width: 19rem; margin: 0 auto; }
+  }
+}
+
+/* Opening the panorama gives it the whole content width on larger screens.
+   Do not duplicate the small preview while the expanded image is visible. */
+@media screen {
+  @container profile-content (min-width: 54rem) {
+    .about:has(.banner-zoom[open]) {
+      grid-template-columns: minmax(0,1fr);
+      gap: 1.25rem;
+    }
+    .about:has(.banner-zoom[open]) .banner { display: none; }
+    .about:has(.banner-zoom[open]) .banner-zoom-scroll {
+      width: min(100%,1140px);
+    }
+  }
+}
+
+/* Keep the full, scope-specific share label beside the brand on compact phones
+   instead of creating a third menu row. Preserve normal type and 44px targets. */
+@media screen and (min-width: 320px) and (max-width: 374px) {
+  @container mast (min-width: 17rem) {
+    .mast .brand { flex: 0 0 auto; margin-inline-end: 0; }
+    #share-button:not([hidden]) {
+      flex: 1 1 0; grid-template-columns: auto minmax(0,1fr);
+      gap: .3rem; padding: 3px 6px; line-height: 1.2;
+      min-height: 44px;
+    }
+  }
+}
+
+/* Keep the video heading and its channel link together on compact phones.
+   The link can wrap naturally rather than force an entire extra row. */
+@media screen and (min-width: 320px) and (max-width: 389px) {
+  @container profile-content (min-width: 17rem) {
+    #videos .section-head {
+      display: flex; flex-wrap: nowrap;
+      align-items: center; column-gap: 8px;
+    }
+    #videos .section-head h2 { flex-shrink: 0; max-inline-size: 58%; }
+    #videos .section-head a {
+      text-align: center; flex: 0 1 auto;
+    }
+  }
 }
