@@ -629,6 +629,7 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
   font: inherit;
   font-weight: 700;
 }
+#player #share-video[aria-busy="true"]:not([hidden]) { border-style: dashed; cursor: progress; }
 #share-video > span, #share-video::before, #share-video::after {
   grid-area: 1 / 1;
   min-inline-size: 0;
@@ -789,7 +790,7 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
    reading column and capped decorative spacing when text is enlarged. */
 .about-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%, 15rem),1fr));
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 11.5rem),1fr));
   gap: min(.6rem,10px); margin-top: .8rem;
 }
 .about-links .related-site {
@@ -961,8 +962,8 @@ body > footer .footer-actions a:hover, body > footer .footer-actions a:focus-vis
 
 /* Three compact network cards on wide phones and small tablets. Keep the
    username on its own row and preserve the full-width layout when enlarged. */
-@media screen and (min-width: 576px) and (max-width: 719px) {
-  @container social-panel (min-width: 34rem) {
+@media screen and (min-width: 480px) and (max-width: 719px) {
+  @container social-panel (min-width: 28rem) {
     .links { grid-template-columns: repeat(3,minmax(0,1fr)); }
     .social {
       display: grid; grid-template-columns: minmax(0,1fr) auto;
@@ -1086,7 +1087,7 @@ body > footer .footer-actions a:hover, body > footer .footer-actions a:focus-vis
   margin-block-start: min(.65rem,10px); padding: min(.55rem,8px) min(.65rem,10px);
   line-height: 1.3; overflow-wrap: anywhere;
 }
-#share-dialog #share-retry[aria-disabled="true"] { cursor: progress; }
+#share-dialog #share-retry[aria-disabled="true"] { cursor: progress; border-style: dashed; }
 #share-dialog #share-retry-status { margin: min(.45rem,8px) 0 0; color: var(--soft); overflow-wrap: anywhere; }
 #share-dialog #share-retry-status:empty { margin: 0; }
 @media (forced-colors: active) {
@@ -1198,5 +1199,146 @@ body > footer .footer-actions a:hover, body > footer .footer-actions a:focus-vis
     #videos .section-head a {
       text-align: center; flex: 0 1 auto;
     }
+  }
+}
+
+/* The expanded banner replaces its small duplicate at every screen width.
+   The disclosure also names the action that is available in each state. */
+@media screen {
+  .about:has(.banner-zoom[open]) .banner { display: none; }
+  .banner-zoom:not([open]) .banner-close-label,
+  .banner-zoom[open] .banner-open-label { display: none; }
+}
+
+/* Report the existing share operation without moving the menu or losing focus. */
+#share-button[aria-busy="true"] { cursor: progress; }
+
+/* Both video cards share the same pending clipboard operation. */
+.card-share[aria-disabled="true"] { cursor: progress; border-style: dashed; }
+@media (forced-colors: active) {
+  .card-share[aria-disabled="true"] { border-color: ButtonText; }
+}
+
+/* Direct panorama positions supplement native touch and keyboard scrolling. */
+.banner-position-controls:not([hidden]) {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 4.6rem),1fr));
+  gap: min(.4rem,8px); margin-block-start: min(.45rem,8px); min-width: 0;
+}
+.banner-position-controls button {
+  min-inline-size: 0; min-block-size: 44px; padding: .35em min(.5rem,8px);
+  border: 1px solid #7588a3; border-radius: min(.6rem,9px);
+  background: #101e30; color: var(--ice);
+  font-family: inherit; font-size: .9rem; font-weight: 650; line-height: 1.35;
+  cursor: pointer; overflow-wrap: anywhere;
+}
+.banner-position-controls button:hover { background: #1b3049; border-color: var(--ice); }
+@media (forced-colors: active) {
+  .banner-position-controls button { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+}
+
+/* Distinguish controls waiting for another share without moving or hiding them. */
+#share-button[data-cross-copy-blocked], #player #share-video[data-cross-copy-blocked]:not([hidden]), .card-share[data-cross-copy-blocked] {
+  cursor: wait; border-style: dashed;
+}
+@media (forced-colors: active) {
+  #share-button[data-cross-copy-blocked], #player #share-video[data-cross-copy-blocked]:not([hidden]), .card-share[data-cross-copy-blocked] { border-color: ButtonText; }
+}
+
+/* A proportional viewport map tells readers which stretch of the panorama is
+   visible without repeating the image or adding another keyboard stop. */
+.banner-viewport-map:not([hidden]) {
+  margin-block-start: min(.55rem,10px);
+  min-inline-size: 0;
+}
+.banner-viewport-map svg {
+  display: block; width: 100%; height: 12px; border: 1px solid #7588a3;
+  border-radius: 4px; overflow: hidden;
+}
+.banner-map-track { fill: #152237; }
+.banner-map-window { fill: var(--ice); }
+.banner-zoom .banner-viewport-map p {
+  margin-block: min(.2rem,4px) 0; font-size: .82em;
+  overflow-wrap: anywhere; color: var(--soft);
+}
+@media (forced-colors: active) {
+  .banner-viewport-map svg { border-color: CanvasText; forced-color-adjust: none; }
+  .banner-map-track { fill: Canvas; }
+  .banner-map-window { fill: Highlight; }
+}
+
+/* Mid-size phones: the controller decorates the identity row, not a second
+   screen of its own. Keep introduction and actions at the full reading width. */
+@media screen and (min-width: 480px) and (max-width: 575px) {
+  @container profile-content (min-width: 27rem) {
+    .profile {
+      grid-template-columns: minmax(0,61%) minmax(0,39%);
+      grid-template-rows: auto auto auto auto auto;
+      align-items: center;
+      padding: 1.25rem;
+    }
+    .profile-info { display: contents; }
+    .profile .handle { grid-area: 1 / 1; justify-content: start; }
+    .profile h1 { grid-area: 2 / 1; text-align: start; }
+    .profile .gamepad { grid-area: 1 / 2 / 3 / 3; width: 100%; margin: 0; align-self: center; }
+    .profile .intro { grid-area: 3 / 1 / 4 / -1; margin-inline: 0; max-width: none; text-align: start; }
+    .profile-actions { grid-area: 4 / 1 / 5 / -1; justify-content: start; }
+    .profile-video-jump { grid-area: 5 / 1 / 6 / -1; justify-self: start; }
+  }
+}
+
+/* Standard phones: allow the same compact video list when the reading
+   column still has room. At larger type sizes, retain the stacked cards. */
+@media screen and (min-width: 390px) and (max-width: 479px) {
+  @container profile-content (min-width: 22rem) {
+    #videos .video { display: grid; grid-template-columns: minmax(0,43%) minmax(0,1fr); align-items: stretch; }
+    #videos .thumb { aspect-ratio: auto; display: flex; flex-direction: column; justify-content: center; }
+    #videos .thumb img { aspect-ratio: 16/9; height: auto; object-fit: cover; }
+    #videos .video-meta { position: static; flex-wrap: wrap; padding: .3rem .4rem; gap: .2rem; justify-content: space-between; }
+    #videos .video-meta .video-play { padding: .24rem .35rem; line-height: 1.3; gap: .25rem; }
+    #videos .video-meta .duration { padding-inline: .25rem; }
+    #videos .video-copy { padding: .65rem .7rem; align-self: center; }
+    #videos .video-tags { gap: .2rem .4rem; }
+  }
+}
+
+/* Standard portrait phones: keep the decorative controller beside the
+   avatar and heading, with introduction and actions at full width. */
+@media screen and (min-width: 390px) and (max-width: 479px) {
+  @container profile-content (min-width: 22rem) {
+    .profile {
+      grid-template-columns: minmax(0,68%) minmax(0,32%);
+      grid-template-rows: auto auto auto auto auto;
+      align-items: center;
+      padding: 1rem;
+    }
+    .profile-info { display: contents; }
+    .profile .handle { grid-area: 1 / 1; justify-content: start; gap: .5rem; }
+    .profile h1 { grid-area: 2 / 1; text-align: start; }
+    .profile .gamepad { grid-area: 1 / 2 / 3 / 3; width: 100%; margin: 0; align-self: center; }
+    .profile .intro { grid-area: 3 / 1 / 4 / -1; margin-inline: 0; max-width: none; text-align: start; }
+    .profile-actions { grid-area: 4 / 1 / 5 / -1; justify-content: start; }
+    .profile-video-jump { grid-area: 5 / 1 / 6 / -1; justify-self: start; }
+  }
+}
+
+/* On portrait phones, the networks remain three full-width links, but
+   the content determines their height rather than an oversized minimum. */
+@media screen and (max-width: 479px) {
+  @container social-panel (min-width: 17rem) {
+    .social { min-height: 44px; padding-block: .5rem; }
+    .links { gap: .5rem; }
+  }
+}
+
+/* Keep the print action and its explanation in one compact row when the
+   actual About column can accommodate both at the current text size. */
+@media screen {
+  .about > div:last-child { container: profile-print-column / inline-size; }
+  @container profile-print-column (min-width: 31rem) {
+    .profile-print:not([hidden]) {
+      display: grid; grid-template-columns: minmax(0,12.5rem) minmax(0,1fr);
+      gap: .8rem; align-items: center;
+    }
+    .about #print-profile-note { margin: 0; }
   }
 }
