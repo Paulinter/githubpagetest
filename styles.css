@@ -679,7 +679,8 @@ body > footer a { display: inline-flex; align-items: center; min-block-size: 44p
   .social {
     gap: min(.55rem, 3cqi, 12px);
     padding: min(.8rem, 16px) min(.8rem, 3cqi, 14px);
-    min-block-size: max(44px, min(5.4rem, 130px));
+    /* Keep full text and touch target; content sets height at enlarged sizes. */
+    min-block-size: 44px;
     border-radius: min(.95rem, 20px);
   }
   .social .icon { inline-size: min(2.65rem, 44px); block-size: min(2.65rem, 44px); border-radius: min(.8rem, 13px); }
@@ -1340,5 +1341,577 @@ body > footer .footer-actions a:hover, body > footer .footer-actions a:focus-vis
       gap: .8rem; align-items: center;
     }
     .about #print-profile-note { margin: 0; }
+  }
+}
+
+/* Long manual-copy URLs wrap instead of disappearing beyond the field.
+   Soft wrapping changes only their appearance, not the selected value. */
+#share-url {
+  display: block;
+  box-sizing: border-box;
+  field-sizing: content;
+  resize: vertical;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* Compact portrait phones: keep the decorative controller alongside the
+   identity, rather than below the actions. Keep the full text width for
+   the introduction and retain the stacked layout when type is enlarged. */
+@media screen and (min-width: 320px) and (max-width: 389px) {
+  @container profile-content (min-width: 17.5rem) {
+    .profile {
+      grid-template-columns: minmax(0,76%) minmax(0,24%);
+      grid-template-rows: auto auto auto auto auto;
+      align-items: center;
+      padding: 1rem;
+    }
+    .profile-info { display: contents; }
+    .profile .handle { grid-area: 1 / 1; justify-content: start; gap: min(.45rem,7px); }
+    .profile h1 { grid-area: 2 / 1; text-align: start; }
+    .profile .gamepad { grid-area: 1 / 2 / 3 / 3; width: 100%; margin: 0; align-self: center; }
+    .profile .intro { grid-area: 3 / 1 / 4 / -1; margin-inline: 0; max-width: none; text-align: start; }
+    .profile-actions { grid-area: 4 / 1 / 5 / -1; justify-content: start; }
+    .profile-video-jump { grid-area: 5 / 1 / 6 / -1; justify-self: start; }
+  }
+}
+@media screen and (min-width: 350px) and (max-width: 389px) {
+  @container profile-content (min-width: 19.5rem) {
+    .profile { grid-template-columns: minmax(0,70%) minmax(0,30%); }
+  }
+}
+
+/* Indicate the exact named position without shifting any of the buttons.
+   The underline also distinguishes it when colors cannot be perceived. */
+.banner-position-controls button[aria-current="location"] {
+  background: #203a54; border-color: var(--ice); color: var(--white);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .19em;
+}
+@media (forced-colors: active) {
+  .banner-position-controls button[aria-current="location"] {
+    background: Highlight; border-color: Highlight; color: HighlightText;
+  }
+}
+
+/* On the smallest ordinary portrait phones, preserve a readable full title
+   and description while placing the thumbnail beside them. Larger type
+   falls back to the original stacked cards. */
+@media screen and (min-width: 320px) and (max-width: 389px) {
+  @container profile-content (min-width: 17.5rem) {
+    #videos .video { display: grid; grid-template-columns: minmax(0,39%) minmax(0,1fr); align-items: stretch; }
+    #videos .thumb { aspect-ratio: auto; display: flex; flex-direction: column; justify-content: center; }
+    #videos .thumb img { aspect-ratio: 16/9; height: auto; object-fit: cover; }
+    #videos .video-meta { position: static; flex-direction: column; align-items: center; padding: 4px; gap: 3px; }
+    #videos .video-meta .video-play { padding: 3px 4px; line-height: 1.3; gap: 3px; text-align: center; max-width: 100%; }
+    #videos .video-meta .video-play .yt-icon { display: none; }
+    #videos .video-meta .duration { padding-inline: 4px; }
+    #videos .video-copy { padding: .55rem .6rem; align-self: center; }
+    #videos .video-tags { gap: .2rem .35rem; }
+  }
+}
+
+/* A persistent, user-controlled recovery path: iframe load does not prove playback. */
+#player .player-recovery {
+  flex: 1 1 100%; grid-column: 1 / -1; min-width: 0;
+  border-top: 1px solid var(--line); padding-top: min(.45rem,8px);
+  color: var(--soft); overflow-wrap: anywhere;
+}
+#player .player-recovery summary {
+  min-height: 44px; display: list-item; cursor: pointer;
+  padding-block: min(.65rem,10px); color: var(--ice); font-weight: 650;
+}
+#player .player-recovery p { margin-block: 0 .65rem; }
+#player #retry-player {
+  display: inline-flex; justify-content: center; align-items: center;
+  width: max-content; max-width: 100%; min-height: 44px; height: auto;
+  padding: min(.6rem,10px) min(.8rem,12px); border: 1px solid var(--line);
+  border-radius: .55rem; font-size: 1rem; font-weight: 650;
+  text-align: center; overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+  #player #retry-player { border-color: ButtonText; }
+}
+
+/* Give menu labels their natural width before wrapping the menu to another
+   row. Each complete label stays together as long as it can fit on one row. */
+@media screen and (max-width: 40rem) {
+  @container mast (min-width: 9.01rem) and (max-width: 17rem) {
+    .mast nav { display: flex; flex-wrap: wrap; align-items: stretch; gap: min(.3rem,6px); padding-top: min(.45rem,8px); }
+    .mast nav a { flex: 1 1 max-content; min-width: 0; max-width: 100%; min-height: max(44px,1.5em); padding: 4px 5px; justify-content: center; line-height: 1.25; }
+  }
+}
+
+/* On narrow screens size footer shortcuts by their actual labels, not equal tracks. */
+@media screen and (max-width: 768px) {
+  body > footer { container: footer-main / inline-size; }
+  @container footer-main (min-width: 16.5rem) {
+    body > footer .footer-actions { display:flex; flex-wrap:wrap; }
+    body > footer .footer-actions a { flex:1 1 auto; max-inline-size:100%; }
+  }
+  @container footer-main (min-width: 16.5rem) and (max-width: 19rem) {
+    body > footer .footer-actions a { padding-inline:4px; gap:4px; }
+    body > footer .footer-actions a[href="#inicio"] > span { display:none; }
+  }
+}
+
+/* Close the expanded panorama at its lower edge and return to the summary. */
+.banner-close-bottom:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; gap:min(.45rem,8px);
+  margin:.55rem 0 0 auto; min-height:44px; min-width:44px; max-width:100%;
+  padding:.35em min(.7rem,12px); border:1px solid #7588a3; border-radius:min(.6rem,9px);
+  color:var(--ice); background:#101e30;
+  font-family:inherit; font-size:.9rem; font-weight:650; line-height:1.35;
+  cursor:pointer; overflow-wrap:anywhere;
+}
+.banner-close-bottom > span { flex:none; }
+.banner-close-bottom:hover { background:#1b3049; border-color:var(--ice); }
+@media (forced-colors: active) {
+  .banner-close-bottom { color:ButtonText; background:ButtonFace; border-color:ButtonText; }
+}
+
+/* Give the manual link more vertical room without losing the persistent exit.
+   A narrow or enlarged-text panel keeps the title in the scrolling body. */
+#share-dialog { container: share-panel / inline-size; }
+#share-dialog .share-header-title { display:none; }
+@container share-panel (min-width:18rem) {
+  #share-dialog .share-header { justify-content:space-between; gap:min(.5rem,8px); }
+  #share-dialog .share-header-title { display:block; min-inline-size:0; margin:0;
+    font-size:clamp(1.1rem,4vw,1.5rem); line-height:1.2; overflow-wrap:anywhere; }
+  #share-dialog .share-header form { flex:none; }
+  #share-dialog #share-title { display:none; }
+}
+
+/* Fit biography shortcuts by the real label width instead of forcing two
+   equally wide tracks on phones. Preserve stacking if the text needs it. */
+@media screen and (max-width: 575px) {
+  @container profile-content (min-width: 15rem) and (max-width: 23rem) {
+    .about-links { display: flex; flex-wrap: wrap; align-items: stretch; gap: min(.5rem,8px); }
+    .about-links .related-site {
+      flex: 1 1 max-content; min-inline-size: 0; max-inline-size: 100%;
+      padding-inline: min(.5rem,8px); gap: min(.35rem,5px);
+    }
+  }
+  @container profile-content (min-width: 15rem) and (max-width: 20rem) {
+    .about-links .related-site > [aria-hidden] { display: none; }
+  }
+}
+
+/* Show where focus lands after changing videos in a scrolled player. */
+#player #playing:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+@media (forced-colors: active) {
+  #player #playing:focus-visible { outline-color: Highlight; }
+}
+
+/* Give the longer YouTube label more width before stacking.
+   Reserve the copy/retry labels via the existing hidden grid tracks. */
+@media screen and (min-width: 320px) and (max-width: 768px) {
+  @container video-actions (min-width: 14rem) and (max-width: 19rem) {
+    .video-card-actions:not([hidden]) {
+      display: flex; flex-wrap: nowrap; align-items: stretch;
+    }
+    .card-share:not([hidden]), .card-youtube:not([hidden]) {
+      flex: 1 1 max-content; min-inline-size: 0; max-inline-size: 100%;
+      padding: 3px 5px; line-height: 1.3;
+    }
+    .card-share:not([hidden]) { grid-template-columns: minmax(0,1fr); text-align: center; }
+    .card-share svg { display: none; }
+    .card-share > span, .card-share::before, .card-share::after { grid-area: 1 / 1; }
+    .card-youtube:not([hidden]) { gap: 3px; }
+  }
+  @container video-actions (min-width: 14rem) and (max-width: 17rem) {
+    .card-youtube > span[aria-hidden] { display: none; }
+  }
+}
+
+/* Keep the two everyday player actions together when their labels fit.
+   The next-video and recovery controls retain a complete row. */
+@media screen {
+  @container player-panel (min-width: 18rem) and (max-width: 30rem) {
+    #player > footer { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); align-items: stretch; gap: min(.5rem,8px); }
+    #player #watch-link, #player #share-video:not([hidden]) {
+      width: 100%; min-inline-size: 0; max-inline-size: 100%;
+      min-block-size: 44px; padding: min(.35em,8px) min(.4rem,6px);
+      line-height: 1.35; justify-content: center; text-align: center;
+    }
+    #player #watch-link { border: 1px solid #7489a7; border-radius: .55rem; }
+    #player #next-video, #player .player-recovery { grid-column: 1 / -1; width: 100%; }
+  }
+}
+@media (forced-colors: active) {
+  @container player-panel (min-width: 18rem) and (max-width: 30rem) {
+    #player #watch-link { border-color: LinkText; }
+  }
+}
+
+/* In short viewing areas, switching videos should not require reaching the footer.
+   Keep the same action at the bottom and the close control in its sticky position. */
+#player .player-top-actions { display: none; padding: 0 min(1rem,4vw) min(.45rem,8px); }
+#player #next-video-top:not([hidden]) {
+  width: auto; max-inline-size: 100%; min-block-size: 44px; block-size: auto;
+  padding: .35em min(.75rem,12px); font: inherit; font-weight: 700; line-height: 1.35;
+  border: 1px solid #7489a7; border-radius: .55rem; text-align: start; overflow-wrap: anywhere;
+}
+@media screen {
+  #player .player-top-actions[data-needed], #player .player-top-actions:focus-within { display: block; }
+}
+@media (forced-colors: active) {
+  #player #next-video-top:not([hidden]) { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+}
+
+/* The profile QR is deliberately local, static, optional and scannable
+   with a four-module white quiet zone even in high-contrast mode. */
+.profile-qr { margin-block-start: min(.65rem,10px); min-inline-size: 0; }
+.profile-qr summary {
+  display: list-item; min-block-size: 44px; color: var(--ice); font-weight: 700;
+  border: 1px solid #7489a7; background: var(--panel); border-radius: .6rem;
+  padding: .65em min(.75rem,12px); cursor: pointer; overflow-wrap: anywhere;
+}
+.profile-qr[open] summary { border-color: var(--ice); }
+.profile-qr summary:focus-visible, .profile-qr-info a:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+.profile-qr-content { display: flex; flex-wrap: wrap; align-items: center; gap: min(.8rem,12px); padding-block: min(.6rem,10px); min-inline-size: 0; }
+.profile-qr-code { flex: 0 1 auto; width: min(185px,100%); height: auto; display: block; forced-color-adjust: none; }
+.profile-qr-info { flex: 1 1 min(13rem,100%); min-inline-size: 0; overflow-wrap: anywhere; }
+.profile-qr-info a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ice); text-decoration: underline; overflow-wrap: anywhere; }
+.profile-qr .profile-qr-info p { margin: 0 0 min(.35rem,6px); }
+.profile-qr .profile-qr-print-note { font-size: .9em; }
+@media (forced-colors: active) {
+  .profile-qr summary { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  .profile-qr summary:focus-visible, .profile-qr-info a:focus-visible { outline-color: Highlight; }
+}
+@media print {
+  .profile-qr:not([open]), .profile-qr summary, .profile-qr-print-note, .profile-qr-info a > span { display: none !important; }
+  .profile-qr .profile-qr-content { display: flex; flex-wrap: nowrap; align-items: center; break-inside: avoid; padding-block: .25rem; }
+  .profile-qr-code { width: 105px; flex: 0 0 105px; }
+  .profile-qr-info a { min-height: 0; color: var(--ice); font-size: 9pt; }
+}
+
+/* Use the QR address on the current device too, without scanning it. */
+:is(#profile-qr-copy, #profile-qr-native, #profile-qr-download):not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center;
+  text-align: center; min-width: 0; max-width: 100%; min-height: 44px;
+  margin: 0 0 min(.35rem,6px); padding: .45em min(.75rem,12px);
+  font: inherit; font-weight: 700; overflow-wrap: anywhere;
+  border: 1px solid #7489a7; border-radius: .6rem; background: var(--panel); color: var(--ice);
+  cursor: pointer;
+}
+:is(#profile-qr-copy, #profile-qr-native, #profile-qr-download) span { min-width: 0; overflow-wrap: anywhere; }
+:is(#profile-qr-copy, #profile-qr-native, #profile-qr-download):hover { border-color: var(--ice); }
+:is(#profile-qr-copy, #profile-qr-native, #profile-qr-download):focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+:is(#profile-qr-copy, #profile-qr-native, #profile-qr-download)[aria-disabled="true"] { border-style: dashed; cursor: wait; }
+@media (forced-colors: active) {
+  :is(#profile-qr-copy, #profile-qr-native, #profile-qr-download) { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  :is(#profile-qr-copy, #profile-qr-native, #profile-qr-download):focus-visible { outline-color: Highlight; }
+}
+@media print { .profile-qr-actions, #profile-qr-copy-status { display: none !important; } }
+
+/* Give a long expanded QR a closing action at its end without adding
+   a redundant button when the full disclosure fits on screen. */
+.profile-qr-close:not([hidden]) {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: min(.5rem,8px); min-height: 44px; max-width: 100%; width: fit-content;
+  margin-block: 0 min(.35rem,6px); padding: .45em min(.75rem,12px);
+  border: 1px solid #7489a7; border-radius: .6rem; background: var(--panel);
+  color: var(--ice); font: inherit; font-weight: 700; overflow-wrap: anywhere; cursor: pointer;
+}
+.profile-qr-close > span { flex: none; }
+@container profile-content (max-width: 9rem) { .profile-qr-close > span { display: none; } }
+.profile-qr-close:hover { border-color: var(--ice); }
+.profile-qr-close:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .profile-qr-close { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  .profile-qr-close:focus-visible { outline-color: Highlight; }
+}
+@media print { .profile-qr-close { display: none !important; } }
+
+/* Native sharing is an optional action, distinct from copying. Keep both
+   touch targets when their actual text fits, otherwise wrap naturally. */
+.profile-qr-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: min(.4rem,6px); min-width: 0; }
+.profile-qr-actions > button:not([hidden]) { flex: 0 1 auto; }
+
+/* The embedded PNG is the same QR, in a file that needs no script or service. */
+#profile-qr-download { text-decoration: none; flex: 0 1 auto; }
+
+/* On narrow phones with room for a readable instruction beside the QR,
+   keep the link and actions full width. Keep the 4px/module QR raster crisp. */
+@media screen {
+  @container profile-content (min-width: 20rem) and (max-width: 27rem) {
+    .profile-qr-content { display: grid; grid-template-columns: 148px minmax(0,1fr); align-items: center; }
+    .profile-qr-code { width: 148px; grid-column: 1; grid-row: 1; }
+    .profile-qr-info { display: contents; }
+    .profile-qr-info > p:first-child { grid-column: 2; grid-row: 1; overflow-wrap: anywhere; }
+    .profile-qr-info > a, .profile-qr-actions, .profile-qr-print-note { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
+    .profile-qr-info > a { justify-self: start; }
+  }
+}
+
+/* Portrait social links should use their content height when enlarged text
+   makes the original 5.4rem minimum disproportionately tall. */
+@media screen and (max-width: 575px) {
+  @container social-panel (min-width: 14rem) and (max-width: 17rem) {
+    .social { min-block-size: 44px; padding-block: min(.65rem, 16px); }
+  }
+}
+
+/* Printed video links belong directly below the description, beside the
+   thumbnail, rather than in a separate row below the thumbnail. */
+@media print {
+  .video-card > .video { grid-template-rows: auto 1fr; row-gap: .15rem; }
+  .video-card > .video > .thumb { grid-column: 1; grid-row: 1 / 3; }
+  .video-card > .video > .video-copy { grid-column: 2; grid-row: 1; }
+  .video-card > .video::after { grid-column: 2; grid-row: 2; align-self: start; }
+}
+
+/* Preserve the clipboard fallback and offer the device share menu separately. */
+#share-dialog #share-native:not([hidden]) {
+  display: block; width: 100%; min-width: 0; min-height: 44px;
+  margin-block-start: min(.65rem,10px); padding: min(.55rem,8px) min(.65rem,10px);
+  line-height: 1.3; overflow-wrap: anywhere;
+  color: var(--ice); background: #172b40; border: 1px solid #7489a7;
+}
+#share-dialog #share-native:hover { background: #243d54; border-color: var(--ice); }
+#share-dialog #share-native[aria-disabled="true"] { cursor: progress; border-style: dashed; }
+@media (forced-colors: active) {
+  #share-dialog #share-native { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+}
+
+/* At moderate text enlargement, keep the channel action beside the video
+   title without squeezing either label. Very narrow reading widths stack. */
+@media screen and (min-width: 390px) and (max-width: 640px) {
+  @container profile-content (min-width: 17rem) and (max-width: 20rem) {
+    #videos .section-head {
+      display: flex; flex-wrap: nowrap; flex-direction: row;
+      align-items: center; gap: min(.5rem,8px);
+    }
+    #videos .section-head h2 { max-inline-size: 62%; min-width: 0; flex: 0 0 auto; }
+    #videos .section-head h2::before { display: none; }
+    #videos .section-head a { max-inline-size: 100%; min-width: 0; text-align: center; flex: 0 1 auto; }
+  }
+}
+
+/* Download the displayed panorama, without resizing or requesting a third party. */
+.banner-download {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; max-width: 100%; min-width: 0;
+  margin-block: min(.35rem,6px); padding: .45em min(.75rem,12px);
+  color: var(--ice); background: var(--panel); border: 1px solid #7489a7;
+  border-radius: .6rem; font: inherit; font-weight: 700;
+  text-align: center; text-decoration: none; overflow-wrap: anywhere;
+}
+.banner-download:hover { background: #1b3049; border-color: var(--ice); }
+@media (forced-colors: active) {
+  .banner-download { color: LinkText; background: Canvas; border-color: LinkText; }
+}
+@media print { .banner-download { display: none !important; } }
+
+/* A wide but shallow viewport (for example, a secondary display) should
+   show the profile actions before scrolling. Keep typography unchanged. */
+@media screen and (min-width: 1025px) and (max-height: 600px) {
+  @container profile-content (min-width: 54rem) {
+    .profile { margin-top: min(.8rem,12px); }
+    .profile-info { padding-block: min(1rem,16px); }
+    .profile h1 { margin-block: min(.35rem,6px); }
+    .profile-actions { margin-top: min(.7rem,12px); }
+    .profile-video-jump { margin-top: min(.25rem,4px); }
+    .profile .gamepad { width: min(100%,420px); justify-self: center; }
+    .columns { margin-block-start: min(1rem,16px); }
+  }
+}
+
+/* Voluntary panorama overview, preserving the original zoom position. */
+.banner-fit-toggle:not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; max-width: 100%; margin-block-start: min(.5rem,8px);
+  padding: min(.5rem,8px) min(.65rem,10px); line-height: 1.35;
+  color: var(--ice); background: #101e30; border: 1px solid #7588a3;
+  border-radius: min(.6rem,9px); overflow-wrap: anywhere; font: inherit;
+  font-weight: 650; cursor: pointer;
+}
+.banner-fit-toggle[aria-pressed="true"] {
+  background: #203a54; border-color: var(--ice); text-decoration: underline;
+  text-decoration-thickness: 2px; text-underline-offset: .19em;
+}
+.banner-zoom[data-fit] .banner-zoom-image { width: min(100%,1138px); }
+@media (forced-colors: active) {
+  .banner-fit-toggle:not([hidden]) { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+  .banner-fit-toggle[aria-pressed="true"] { color: HighlightText; background: Highlight; border-color: Highlight; }
+}
+@media print { .banner-fit-toggle { display: none !important; } }
+
+/* The standalone video link is a new-tab navigation until enhanced to a dialog. */
+.video-fallback-arrow { flex: none; }
+.video[aria-haspopup="dialog"] .video-fallback-arrow { display: none; }
+
+/* At extremely narrow reading widths, the network name and handle are
+   already the complete link label. Avoid a separate decorative icon row. */
+@media screen {
+  @container social-panel (max-width: 9rem) {
+    .social .icon { display: none; }
+    .social { grid-template-rows: auto; }
+  }
+  @container profile-content (max-width: 9rem) {
+    .return-menu > span { display: none; }
+  }
+}
+
+/* Short portrait phones at moderately enlarged text: use the compact layout
+   only in the reading-width range where the previous layout was stacked. */
+@media screen and (min-width: 390px) and (max-width: 480px) and (max-height: 700px) and (orientation: portrait) {
+  @container profile-content (min-width: 17.5rem) and (max-width: 21.999rem) {
+    .profile {
+      grid-template-columns: minmax(0,76%) minmax(0,24%);
+      grid-template-rows: auto auto auto auto auto;
+      align-items: center;
+      padding: 1rem;
+    }
+    .profile-info { display: contents; }
+    .profile .handle { grid-area: 1 / 1; justify-content: start; gap: min(.45rem,7px); }
+    .profile h1 { grid-area: 2 / 1; text-align: start; }
+    .profile .gamepad { grid-area: 1 / 2 / 3 / 3; width: 100%; margin: 0; align-self: center; }
+    .profile .intro { grid-area: 3 / 1 / 4 / -1; margin-inline: 0; max-width: none; text-align: start; }
+    .profile-actions { grid-area: 4 / 1 / 5 / -1; justify-content: start; }
+    .profile-video-jump { grid-area: 5 / 1 / 6 / -1; justify-self: start; }
+  }
+}
+@media screen and (min-width: 390px) and (max-width: 480px) and (max-height: 700px) and (orientation: portrait) {
+  @container profile-content (min-width: 19.5rem) and (max-width: 21.999rem) {
+    .profile { grid-template-columns: minmax(0,70%) minmax(0,30%); }
+  }
+}
+@media screen and (min-width: 390px) and (max-width: 480px) and (max-height: 700px) and (orientation: portrait) {
+  @container profile-content (min-width: 17.5rem) and (max-width: 21.999rem) {
+    #videos .video { display: grid; grid-template-columns: minmax(0,39%) minmax(0,1fr); align-items: stretch; }
+    #videos .thumb { aspect-ratio: auto; display: flex; flex-direction: column; justify-content: center; }
+    #videos .thumb img { aspect-ratio: 16/9; height: auto; object-fit: cover; }
+    #videos .video-meta { position: static; flex-direction: column; align-items: center; padding: 4px; gap: 3px; }
+    #videos .video-meta .video-play { padding: 3px 4px; line-height: 1.3; gap: 3px; text-align: center; max-width: 100%; }
+    #videos .video-meta .video-play .yt-icon { display: none; }
+    #videos .video-meta .duration { padding-inline: 4px; }
+    #videos .video-copy { padding: .55rem .6rem; align-self: center; }
+    #videos .video-tags { gap: .2rem .35rem; }
+  }
+}
+
+/* An explicit way back to the manual URL after a failed clipboard retry. */
+#share-dialog #share-select-url:not([hidden]) {
+  display:block; width:100%; min-width:0; min-height:44px;
+  margin-block-start:min(.4rem,8px); padding:min(.55rem,8px) min(.65rem,10px);
+  color:var(--ice); background:#172b40; border:1px solid #7489a7;
+  line-height:1.3; overflow-wrap:anywhere;
+}
+#share-dialog #share-select-url:hover { background:#243d54; border-color:var(--ice); }
+@media (forced-colors:active) {
+  #share-dialog #share-select-url { background:ButtonFace; color:ButtonText; border-color:ButtonText; }
+}
+
+/* Present the existing local QR at a bigger, uncluttered scanning size. */
+#profile-qr-scan-trigger:not([hidden]) {
+  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+  min-width:0; max-width:100%; min-height:44px; padding:.45em min(.75rem,12px);
+  border:1px solid #7489a7; border-radius:.6rem; color:var(--ice);
+  background:var(--panel); font:inherit; font-weight:700; cursor:pointer; overflow-wrap:anywhere;
+}
+#profile-qr-scan-trigger:hover { border-color:var(--ice); }
+#profile-qr-scan-trigger:focus-visible, #profile-qr-scan-close:focus-visible { outline:3px solid var(--ice); outline-offset:2px; }
+body:has(#profile-qr-scan[open]) { overflow:hidden; }
+#profile-qr-scan {
+  inline-size:min(29rem,calc(100% - min(2rem,8vw)));
+  max-inline-size:calc(100% - min(2rem,8vw));
+  max-block-size:calc(100dvh - min(1.25rem,8vh));
+  padding:0; overflow:hidden; background:var(--panel); color:var(--white);
+  border:1px solid var(--line); border-radius:1rem;
+}
+#profile-qr-scan[open] { display:grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr); }
+#profile-qr-scan::backdrop { background:#050913dd; }
+.profile-scan-header { display:flex; justify-content:end; padding:min(.4rem,6px) min(.95rem,4vw); border-bottom:1px solid var(--line); }
+.profile-scan-header form { margin:0; }
+#profile-qr-scan-close {
+  min-height:44px; min-width:44px; padding-inline:min(.7rem,3vw);
+  font:700 min(1rem,23px)/1 var(--display); color:var(--white);
+  border:1px solid #7489a7; border-radius:.55rem; background:#24344e; cursor:pointer;
+}
+.profile-scan-body {
+  display:grid; grid-auto-rows:max-content; justify-items:center; align-content:start; gap:min(.55rem,9px);
+  min-block-size:0; min-inline-size:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:min(.7rem,10px) min(.9rem,12px); text-align:center; overflow-wrap:anywhere;
+}
+.profile-scan-code {
+  display:block; width:min(100%,444px,max(74px,calc(100dvh - 96px)));
+  width:round(down,min(100%,444px,max(74px,calc(100dvh - 96px))),37px);
+  height:auto; forced-color-adjust:none;
+}
+#profile-qr-scan-title { margin:0; font-size:1.1rem; overflow-wrap:anywhere; }
+.profile-scan-body p { margin:0; color:var(--soft); line-height:1.4; }
+@media (forced-colors:active) {
+  #profile-qr-scan-trigger,#profile-qr-scan-close { color:ButtonText; background:ButtonFace; border-color:ButtonText; }
+  #profile-qr-scan-trigger:focus-visible,#profile-qr-scan-close:focus-visible { outline-color:Highlight; }
+}
+@media print { #profile-qr-scan,#profile-qr-scan-trigger { display:none !important; } }
+
+/* Let panorama position buttons wrap by their labels rather than fixed tracks. */
+@media screen {
+  .banner-zoom { container: banner-position-panel / inline-size; }
+  @container banner-position-panel (max-width: 18.5rem) {
+  .banner-position-controls:not([hidden]) {
+    display:flex; flex-wrap:wrap; align-items:stretch;
+  }
+  .banner-position-controls button {
+    flex:1 1 auto; min-inline-size:0; max-inline-size:100%;
+    padding-inline:min(.5rem,8px);
+  }
+  }
+}
+
+/* Give the home link a full touch target without changing the wordmark. */
+@media screen {
+  .mast .brand { min-block-size:44px; }
+}
+
+/* At very narrow reading widths use the full space for the print action
+   and its explanation, rather than spending it on duplicate chrome. */
+@media screen {
+  @container profile-print-column (max-width: 13rem) {
+    .profile-print:not([hidden]) { padding: min(.35rem,5px); }
+    #print-profile { padding-inline: min(.3rem,5px); }
+    #print-profile svg { display:none; }
+  }
+}
+
+/* Keep the recovery choices distinct; returning never reloads the player. */
+#player .player-recovery-actions {
+  display:flex; flex-wrap:wrap; gap:min(.5rem,8px); align-items:stretch;
+}
+#player #return-player {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:max-content; max-width:100%; min-width:0; min-height:44px; height:auto;
+  padding:min(.6rem,10px) min(.8rem,12px); gap:min(.35rem,5px);
+  border:1px solid #7489a7; border-radius:.55rem;
+  font:inherit; font-weight:650; color:var(--ice); background:#172b40;
+  text-align:center; overflow-wrap:anywhere;
+}
+#player #return-player:hover { background:#243d54; border-color:var(--ice); }
+#player #return-player:focus-visible { outline:3px solid var(--ice); outline-offset:2px; }
+@container player-panel (max-width:14rem) {
+  #player #return-player > span { display:none; }
+}
+@media (forced-colors:active) {
+  #player #return-player { color:ButtonText; background:ButtonFace; border-color:ButtonText; }
+  #player #return-player:focus-visible { outline-color:Highlight; }
+}
+
+/* The scan action has a clear primary role. All QR actions align in
+   content-sized rows, with the flex gap as the only row spacing. */
+@media screen {
+  .profile-qr-actions > :is(#profile-qr-copy,#profile-qr-native,#profile-qr-download,#profile-qr-scan-trigger):not([hidden]) {
+    flex:1 1 auto; margin:0; min-height:44px;
+  }
+}
+@media screen and (forced-colors:none) {
+  #profile-qr-scan-trigger:not([hidden]) {
+    background:var(--ice); color:#09121c; border-color:var(--ice);
+  }
+  #profile-qr-scan-trigger:not([hidden]):hover {
+    background:#b7efff; border-color:#b7efff;
   }
 }
